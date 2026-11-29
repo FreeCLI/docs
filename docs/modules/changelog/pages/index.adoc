@@ -2,6 +2,7 @@
 
 == Unreleased
 
+* NS-15 hyphen-leading values (DECIDED 2026-11-29, Ryan) in xref:ROOT:concept-command-namespace.adoc#token-kinds[Concept] and xref:ROOT:standard-grammar.adoc[SOS grammar]: bare hyphen-leading tokens are banned as input values; `open-shell` requires double quotes (`-output "-final.mkv"` instead of `-output : -final.mkv`). Legacy shells (bash/zsh) where quotes are stripped before argv still fall back to `:` or `./` for positional hyphen-leading values, and future shell scripting should pass structured data instead of text-based string parsing. Clarified that PROPOSED fixed arity is not justified by the hyphen-input problem.
 * New xref:ROOT:standard-service-manager.adoc[Service Manager] standard (SM-1 to SM-15): a service that can run more than once has a manager, short ids (`1` and `server 1`), detach by default, `-listen` for live output, and a record of which terminal spawned each instance and which terminal is showing it. The manager exits when the last instance is gone. A singleton does not use that id space. Listed under The Standard. CLI Output links to it.
 * Each docs page states OpenShellOrg, the docs site, the article, and the breadcrumb trail as Schema.org JSON-LD in the raw HTML.
 * xref:ROOT:certification-about.adoc[Certification] uses `-help` and `-json`; `--help` / `--json` noted as deprecated legacy aliases (NS-15). xref:ROOT:standard-grammar.adoc[SOS grammar]: `:` / `::` replacing the `--` terminator and the NS-7 ordering rule are DECIDED (Ryan).
