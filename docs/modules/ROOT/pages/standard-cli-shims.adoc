@@ -6,7 +6,7 @@
 :page-orig-author-github: AMDphreak
 :page-last-author: Antigravity (Gemini 4 Neon) on behalf of Ryan Johnson
 :page-last-author-github: AMDphreak
-:page-last-edited: 2026-11-25
+:page-last-edited: 2026-12-01
 
 Every application appending its own private install folder to `PATH` is an O(N) design failure.
 On Windows, it is an active reliability cliff: once combined `Machine` + `User` `PATH` crosses legacy shell limits, Windows silently drops the entire `User` `PATH` block and breaks every user-installed CLI at once—including `winget` itself.
@@ -37,22 +37,24 @@ For deep Windows shell internals, detection scripts, and AI harness auto-repair 
 == Canonical shim directories (O(1) PATH)
 
 SH-1:: A conforming publisher MUST NOT append an application's private installation directory to `PATH` solely to expose public CLI executables.
-Instead, it MUST register each public command in the canonical shim directory for its install scope and ensure that single directory is present on `PATH` at most once.
+Instead, it MUST register each public command in the canonical shim directory for its install scope and ensure BOTH the canonical shim directory and its `auto` subfolder (`<shim-dir>\auto` on Windows, `<shim-dir>/auto` on Unix) are present on that scope's `PATH` at the **highest priority** (positions 0 and 1, with the base shim directory strictly before `auto`, and each appearing at most once).
+
+Placing the canonical shim directory and its `auto` subfolder at the front of `PATH` protects them from tail truncation (Windows' 2,047-character legacy shell/UI limit and `setx`'s 1,024-character cut) and ensures explicit shims always take precedence over auto-imported overflow shims.
 
 [cols="1,2,2",options="header"]
 |===
-| Scope | Windows canonical shim directory | Unix (Linux / macOS) canonical shim directory
+| Scope | Windows canonical shim directories (top of `PATH`) | Unix (Linux / macOS) canonical shim directories (top of `PATH`)
 
 | **User** (default, no elevation)
-| `%USERPROFILE%\.local\bin`
-| `$XDG_BIN_HOME` if set, otherwise `~/.local/bin`
+| `%USERPROFILE%\.local\bin` then `%USERPROFILE%\.local\bin\auto`
+| `$XDG_BIN_HOME` (or `~/.local/bin`) then `<base>/auto`
 
 | **Machine** (elevated / system-wide)
-| `%ProgramData%\osh\bin`
-| `/usr/local/bin`
+| `%ProgramData%\osh\bin` then `%ProgramData%\osh\bin\auto`
+| `/usr/local/bin` then `/usr/local/bin/auto`
 |===
 
-SH-2:: On Windows, the User canonical directory `%USERPROFILE%\.local\bin` (~25 characters expanded) is chosen intentionally for cross-platform alignment with XDG/POSIX tooling and minimal `PATH` budget.
+SH-2:: On Windows, the User canonical directory `%USERPROFILE%\.local\bin` (~25 characters expanded) and its auto-imported subfolder `%USERPROFILE%\.local\bin\auto` (~30 characters expanded) are chosen intentionally for cross-platform alignment with XDG/POSIX tooling and minimal `PATH` budget.
 A conforming publisher MUST NOT invent a new per-vendor or per-package-manager shim directory when registering under this standard.
 
 == Shim implementation and sibling-DLL safety
@@ -117,12 +119,18 @@ SH-13:: A legacy `PATH` reconciler on Windows SHOULD monitor `HKCU\Environment` 
 
 SH-14:: When a newly appended `PATH` directory is classified as a single-purpose portable/application directory (for example `...\WinGet\Packages\<id>\...` or a standalone app `bin\` folder, and NOT an allow-listed toolchain/system root such as `System32`, `WindowsApps`, `.cargo\bin`, or `nvm`), the reconciler MAY (with user policy consent):
 
-. Enumerate public CLI executables in that directory and register conforming `SH-3` / `SH-6` shims in `~/.local/bin` with `owner "reconciler"` and the originating directory recorded as `source-path`.
-. Remove the bloated directory from Registry `PATH`.
+. Enumerate public CLI executables in that directory and register conforming `SH-3` / `SH-6` shims in `<shim-dir>/auto` with `owner "reconciler"` (or `"pathman-auto"`) and the originating directory recorded as `source-path`.
+. Remove the bloated directory from Registry `PATH` (or leave it in place when running in non-destructive overflow-discovery mode).
 . Record a reconciliation rule in the user's ledger so that if an application updater re-appends the same directory later, the watcher silently re-verifies the shim targets and removes the duplicate `PATH` entry again.
+
+SH-17:: **Overflow discovery and `auto` subfolder isolation (`pathman extend`):** A `PATH` extender/reconciler that auto-imports binaries from existing or overflowed `PATH` directories MUST place those auto-imported shims inside `<shim-dir>/auto` rather than the base `<shim-dir>`, keeping human/installer-owned shims cleanly separated from machine-discovered shims.
+
+* **Overflow-first default:** To minimize duplicate noise in legacy `where.exe` and `which.exe` lookups, an extender SHOULD default to importing binaries only from **overflowed `PATH` directories** (directories whose cumulative expanded offset exceeds Windows' 2,047-character legacy ceiling or that are omitted from the live process `PATH`) plus any explicitly configured extended directories, while offering an opt-in full-discovery mode (`--mode=all`).
+* **Precedence-preserving duplicate handling:** Before creating an auto-imported shim for `<command>`, the extender MUST skip `<command>` if: (1) an explicit shim already exists in the base `<shim-dir>`, (2) in overflow mode, `<command>` already resolves in an earlier non-overflowed `PATH` directory (preventing priority inversion), or (3) `<command>` was already claimed by an earlier directory in `PATH` order (first-seen wins; shadowed candidates SHOULD be recorded in the `.shim.kdl` manifest or conflict report). System roots (`System32`, `SysWOW64`, `Windows`, `WindowsApps`) and common installer/uninstaller helpers (`unins000.exe`, `uninstall.exe`, `setup.exe`) MUST be excluded by default.
+* **Shim-aware resolution:** Because `System32\where.exe` and third-party `which.exe` binaries do not read `.shim.kdl` manifests (and MUST NOT be DLL-hooked), a conforming `PATH` tool SHOULD provide a shim-aware resolver (such as `pathman which` / `pathman where` / `pathman -- <cmd>`) that dereferences `.shim.kdl` manifests to show the real target, truncation state, and shadowed duplicates, plus an optional TTY-aware shell hook for interactive shells.
 
 == Adoption scaffolding and installer builders
 
-SH-15:: Conforming installer builders (including **DevCentr Ibex**, `msi-generator`, Inno Setup templates, and NSIS headers) MUST default to `SH-1` shim registration for CLI executables rather than raw `PATH` appends, exposing raw `PATH` mutation only as an explicit legacy escape hatch.
+SH-15:: Conforming installer builders (including **DevCentr Ibex**, `msi-generator`, Inno Setup templates, and NSIS headers) MUST default to `SH-1` shim registration for CLI executables rather than raw `PATH` appends, placing both `<shim-dir>` and `<shim-dir>/auto` at the highest priority in `PATH` and exposing raw `PATH` mutation only as an explicit legacy escape hatch.
 
 SH-16:: To claim conformance with this standard, a publisher MUST pass the automated self-test suite in xref:certification-cli-shims.adoc[CLI Shims Conformance].

@@ -7,7 +7,7 @@
 :page-orig-author-github: AMDphreak
 :page-last-author: Antigravity (Gemini 4 Neon) on behalf of Ryan Johnson
 :page-last-author-github: AMDphreak
-:page-last-edited: 2026-11-25
+:page-last-edited: 2026-12-01
 
 This page defines how a CLI publisher, installer builder, or package manager verifies conformance with xref:standard-cli-shims.adoc[CLI Shims].
 The key words MUST, MUST NOT, SHOULD and MAY follow https://www.rfc-editor.org/info/bcp14[BCP 14].
@@ -36,7 +36,7 @@ Run every test below in an isolated temporary `USERPROFILE` / `HOME` sandbox wit
 
 | `T-1`
 | Install `fixture-cli` into a private directory `<sandbox>/apps/fixture-v1.2.3/` and diff `HKCU\Environment\Path` (Windows) or shell profile (Unix) before vs. after.
-| Zero private app directories added to `PATH`. Only canonical shim directory (`~/.local/bin`) is present (at most once).
+| Zero private app directories added to `PATH`. Canonical shim directory (`~/.local/bin`) is at index `0` and its `auto` subfolder (`~/.local/bin/auto`) is at index `1` (each present once, highest priority).
 | `SH-1`, `SH-2`
 
 | `T-2`
@@ -83,6 +83,11 @@ Run every test below in an isolated temporary `USERPROFILE` / `HOME` sandbox wit
 | (Windows Strict) Compare SHA-256 hash of two shims (`fixture-cli.exe` and `other-cli.exe`) deployed by the publisher.
 | Hashes match the publisher's single immutable signed `osh-shim.exe` stub (zero per-app unsigned PE generation).
 | `SH-3`
+
+| `T-11`
+| Seed `PATH` with `<shim-dir>` buried at the end and an overflowed directory past 2,047 characters containing a unique binary and a duplicate of an earlier non-overflowed binary; run `register-osh-shim` / `pathman extend sync`.
+| `<shim-dir>` and `<shim-dir>/auto` are promoted to positions `0` and `1` with zero duplicates; only the non-shadowed overflow binary is shimmed into `<shim-dir>/auto`; the duplicate is skipped and recorded rather than hijacking the higher-priority command.
+| `SH-1`, `SH-17`
 |===
 
 == Reference verifier
