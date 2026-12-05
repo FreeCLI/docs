@@ -49,7 +49,7 @@ _Prohelp today:_ `help` is already a trigger in `intercept`, so a tool that call
 CH-3:: A conforming tool SHOULD accept `?` as a help trigger, and MAY accept `-?`. Under NS-15 `-?` is a one-character short alias, like `-h`.
 The `?` form is the progressive entry point (`<tool> ? <section>`).
 Because `?` is a glob character in many shells, documentation SHOULD show it quoted where that matters.
-Glued help keys on `?` (`?i`, `?interact`, `?de`, `?json`) are specified in <<ch-27>>.
+Glued help keys on `?` (`?i`, `?interact`, `?json`, `?text`) are specified in <<ch-27>>. Locale is a separate `-lang` switch, not part of the key.
 +
 _Prohelp today:_ both are triggers; `prohelp ?` and `<tool> ? <section>` are the documented forms. Glued keys are a gap; see <<ch-27>>.
 
@@ -61,12 +61,18 @@ _Prohelp today:_ calling `intercept` first, as prohelp documents, gives preceden
 == Glued help keys
 
 [[ch-27]]
-CH-27:: **DECIDED (Ryan, 2026-12-05).** A conforming tool that accepts `?` (CH-3) MUST accept *glued help keys*: a single first-argument token that starts with `?` and continues, with no colon, into a help key, for example `?i`, `?interact`, `?de` and `?json`.
-The glued form is the supported way to attach a locale or a display mode to `?`.
+CH-27:: **DECIDED (Ryan, 2026-12-05).** A conforming tool that accepts `?` (CH-3) MUST accept *glued help keys*: a single token that starts with `?` and continues, with no colon, into a *mode or format* key, for example `?i`, `?interact`, `?json` and `?text` (and a reserved single-pane fallback key whose name is still TBD).
+The glued form is the supported way to attach a display mode or output format to `?`.
+A glued key carries only that mode or format. It MUST NOT carry a locale.
++
+**Locale (DECIDED, Ryan, 2026-12-05).** The locale moves out of the help key into its own switch, `-lang <code>`, space-separated, following NS-15 (hyphen switches take a space-separated value and MUST NOT use `=`): `git commit ?i -lang de`.
+A token that looks like a locale glued onto `?` (`?de`, `?en-GB`) is an unknown help key (CH-16). A did-you-mean suggestion SHOULD point at `-lang de` (or the corresponding code), not treat the token as a locale.
+See CH-10 for how `-lang` fits locale resolution.
++
 The older prohelp colon form `?:[locale][,mode]` is not a supported spelling of this standard.
 +
-**Deprecation path (DECIDED, Ryan, 2026-12-05).** For one release, prohelp MUST still accept the colon form and MUST print a warning on stderr (CH-20) that names the deprecated token and the glued replacement, then continue to serve help.
-Example: `?:i` warns `warning: '?:i' is deprecated and will be removed in the next release` / `use: ?i`; `?:de,i` warns `use: ?de,i`.
+**Deprecation path (DECIDED, Ryan, 2026-12-05).** For one release, prohelp MUST still accept the colon form and MUST print a warning on stderr (CH-20) that names the deprecated token and the glued (and `-lang`, when a locale was in the suffix) replacement, then continue to serve help.
+Examples: `?:i` warns `warning: '?:i' is deprecated and will be removed in the next release` / `use: ?i`; `?:de` warns `use: ? -lang de`; `?:de,i` warns `use: ?i -lang de`; `?:json` warns `use: ?json`.
 The following release MUST reject the colon form entirely (a CH-16 usage error, not a silent treat-as-`?`).
 Exact triggers (`?`, `help`, `-help`, `-h`, `--help`, `--?`) are unchanged by this path.
 +
@@ -78,7 +84,7 @@ That suffix sits on the `?` trigger itself.
 It is not the NS-15 lone-`:` value escape (decided 2026-10-26), which is a separate token meaning "treat the following as a value" (`help-checker : help`).
 Do not treat the two as the same rule.
 +
-The recognition, combining and registry rules below are **PROPOSED** and wait on Ryan's confirmation.
+The recognition, "how many modes" and `-lang` scope rules below are **PROPOSED** and wait on Ryan's confirmation.
 Until they are decided, a tool that already ships `?` SHOULD follow them so implementations do not diverge.
 
 **PROPOSED: only `?` glues.**
@@ -88,29 +94,29 @@ A lone `?` with no key, and `<tool> ? <section>` with a following path, stay as 
 
 **PROPOSED: how a glued token is recognised.**
 
-* The token is the first argument, begins with `?`, and is not exactly `?` and not exactly `--?` (or `-?`, when CH-3 offers that short alias). `--?` and `-?` keep their meaning as exact triggers and MUST NOT be parsed as glued keys.
-* The remainder after the leading `?` is the help key. The key MAY contain commas (see combining, below).
+* The token begins with `?` and is not exactly `?` and not exactly `--?` (or `-?`, when CH-3 offers that short alias). `--?` and `-?` keep their meaning as exact triggers and MUST NOT be parsed as glued keys.
+* A glued key may appear in any position where a `?` help trigger is already accepted (CH-3, CH-15), not only as the tool's first argument, so `git commit ?i -lang de` is a help invocation for `commit`.
+* The remainder after the leading `?` is a single mode spelling. It MUST NOT contain a comma (commas were only needed when locale lived in the key).
 * A section or topic name in the help document MUST NOT begin with `?`, so a following path token is never a glued key, and a glued key is never a topic name.
-* After a glued key, remaining arguments are the topic path, as today: `<tool> ?i install sub` opens the interact viewer on `install/sub`.
+* After a glued key, remaining non-switch arguments are the topic path, as today: `<tool> ?i install sub` opens the interact viewer on `install/sub`.
 
-**PROPOSED: reserved modes, then locale.**
-The help key is split on commas into parts (whitespace around commas is ignored).
-Each part is compared, case-insensitively, to the reserved mode registry first.
-If it is not a mode, it MUST parse as a BCP 47 locale tag (language subtags are case-insensitive; `?DE` and `?de` are the same).
-An unknown part that is neither a reserved mode nor a valid BCP 47 tag is a usage error under CH-16: name the token, offer a did-you-mean over the mode registry (and shipped locale ids when close), write to stderr, and exit `2`.
-Do not fall back to English and do not treat a typo as a locale: today's `intercept` silently assigns an unrecognised suffix to `localeCode` and then falls back to `en`, which would hide `?json` or a misspelt mode.
+**PROPOSED: reserved modes only; unknown keys are errors.**
+The remainder is compared, case-insensitively, to the reserved mode registry.
+If it is not a listed spelling, it is a usage error under CH-16: name the token, offer a did-you-mean over the mode registry, write to stderr, and exit `2`.
+If the unknown token looks like a language code (`?de`, `?en-GB`), the suggestion SHOULD be `-lang de` (or the corresponding code).
+Do not parse it as a locale and do not fall back to English: today's `intercept` silently assigns an unrecognised suffix to `localeCode` and then falls back to `en`, which would hide `?json` or a misspelt mode.
 
 The reserved mode registry is closed.
-New mode keywords MUST be added to this table and MUST NOT be valid ISO 639 primary language subtags, so a mode can never be parsed as a locale.
+New mode keywords MUST be added to this table and MUST NOT be valid ISO 639 primary language subtags, so a typo like `?de` stays an unknown key with a `-lang` hint rather than becoming a new mode.
 
-.Reserved display modes (PROPOSED)
+.Reserved modes (PROPOSED)
 [cols="1,1,3"]
 |===
 | Short | Full | Meaning
 
 | `i`
 | `interact`
-| Opt-in interact viewer (CH-21). Nested windows by default; a single-pane fallback is forced by a reserved switch whose name is not yet chosen (TBD).
+| Opt-in interact viewer (CH-21). Nested windows by default; a single-pane fallback is forced by a reserved key whose name is not yet chosen (TBD).
 
 | (none)
 | `text`
@@ -125,21 +131,26 @@ New mode keywords MUST be added to this table and MUST NOT be valid ISO 639 prim
 | Force the current single-pane viewport (the inner fallback switch). The name is added to this table when it is chosen; it MUST also satisfy the ISO 639 rule.
 |===
 
-`i` is acceptable as a short mode: it is not a language subtag on its own.
-The grandfathered BCP 47 `i-` prefix (for example `i-klingon`) is a different class of tag and is not this short mode.
-`interact`, `text` and `json` are not ISO 639 primary language subtags.
-
 **PROPOSED: no prefix abbreviation.**
 Only the spellings in the table are accepted.
 `?inter` is not `?interact`.
-Prefix matching would become ambiguous as modes are added and would collide with locales (`?in` is Interlingua's ISO 639-1 code, not a prefix of `interact`).
+Prefix matching would become ambiguous as modes are added (`?in` would also be easy to typo or to confuse with a language code).
 
-**PROPOSED: combining.**
-Parts may appear in either order (`?de,i` and `?i,de` are the same).
-A key carries at most one locale and at most one display mode (the display modes are `interact`, `text`, `json`, and the TBD pane switch; they conflict with each other).
-Two locales, two display modes, or an empty part (`?,i`) is a usage error under CH-16.
-`?de,i` is the glued spelling that replaces the historical `?:de,i`.
-The deprecation warning for a combined colon form assumes this comma rule (`?:de,i` warns `use: ?de,i`).
+**PROPOSED: one mode per invocation, no commas, no second glued token.**
+Modes can be thought of as two axes -- presentation (`i` / `interact`, `text`, and the TBD pane fallback) and output format (`json`) -- but help produces one result, so this rule does not let them combine.
+A glued token carries exactly one mode. There are no commas in a key (`?i,json` is an unknown key, CH-16).
+An invocation accepts at most one glued help key. A second glued token (`?i ?json`) is a CH-16 error, not a combination and not a topic path.
+Conflicting or duplicate help keys (`?i ?text`, `?i ?i`) are the same error.
+The reason to keep this strict: `?i` opens a viewer, `?json` prints JSON on stdout, and `?text` prints boxed text; there is no defined product for combining them, and commas in the key existed only to mix in a locale, which now lives on `-lang`.
+
+**PROPOSED: `-lang` is a reserved global switch.**
+NS-15 does not currently have a reserved-*name* list for hyphen switches. What it reserves is *forms*: repeated dashes (`--x`, `---x`) are reserved and MUST NOT be given a meaning yet (xref:concept-command-namespace.adoc#reserved-repeated-dash[NS-15 repeated `-`]), and it splits sigils: `-` is contextual and may depend on position (NS-7), while `+` free flags mean the same everywhere and are order-independent (NS-7; xref:standard-grammar.adoc[SOS grammar]).
+This proposal adds `-lang` as a reserved global hyphen switch in that (today missing) name list: any tool MAY honour it as the language of its own output; help MUST honour it first (CH-10); a tool MUST NOT reuse `-lang` for any other purpose.
+The decided spelling is `-lang` with a space-separated value, not `+lang`. `+lang` would fit the existing NS-7 free-flag mechanism more neatly for "same meaning everywhere, order does not matter," but it would not match the decided example `git commit ?i -lang de`.
++
+**PROPOSED: position.** `-lang` may appear before or after the glued key (`git commit -lang de ?i` and `git commit ?i -lang de` are the same). It does not use the `+` order-free marker. A missing value, a repeated `-lang`, or `-lang=` is a usage error (NS-15: no `=` on hyphen switches).
++
+**PROPOSED: relation to CH-10.** Locale resolution is: (1) `-lang <code>` if present; (2) otherwise the process locale, as prohelp does today (OS locale / `LANG` / `LC_ALL`); (3) English, if the requested or detected locale is missing from the help document. `-lang` with an unknown or unsupported code still falls back to English (CH-10) and SHOULD say so on stderr.
 
 **PROPOSED: former aliases.**
 prohelp's `intercept` today accepts `interactive` (and also `viewport` and `tui`) as aliases of the viewer, and `txt` and `static` as aliases of `text`.
@@ -149,54 +160,65 @@ This proposal drops `viewport`, `tui`, `txt` and `static` (same unknown-key erro
 .Worked examples
 [cols="2,2,3"]
 |===
-| Supported glued form | Deprecated colon form | Meaning
+| Supported form | Deprecated colon form | Meaning
 
 | `?i` or `?interact`
 | `?:i` or `?:interact`
-| Interact viewer, system locale.
+| Interact viewer, process locale.
+
+| `?i -lang de`
+| `?:de,i` or `?:i,de`
+| Interact viewer, German.
+
+| `? -lang de`
+| `?:de`
+| Default (text) help, German.
 
 | `?text`
 | `?:text`
-| Static text help.
+| Static text help, process locale.
 
 | `?json`
 | `?:json`
-| JSON help (CH-23).
+| JSON help (CH-23), process locale.
 
-| `?de`
-| `?:de`
-| Help in German.
+| `?json -lang de`
+| `?:de,json`
+| JSON help, German.
 
-| `?de,i` or `?i,de`
-| `?:de,i` or `?:i,de`
-| German, interact viewer (combining is PROPOSED).
-
-| `<tool> ?i install sub`
-| `<tool> ?:i install sub`
-| Interact viewer on topic `install/sub`.
+| `git commit ?i -lang de`
+| `git commit ?:de,i`
+| Interact viewer for `commit`, German.
 
 | `?`
 | `?` (unchanged)
-| Level 0 help; no key.
+| Level 0 help; no key; process locale.
 
 | `--?`
 | `--?` (unchanged)
 | Legacy exact trigger; not a glued key.
 
+| `?de`
+| `?:de` (as a glued locale)
+| Error (CH-16): unknown key; suggest `use: ? -lang de`.
+
 | `?inter`
 | --
 | Error (CH-16): not in the alias table.
+
+| `?i ?json`
+| --
+| Error (CH-16): at most one glued help key (PROPOSED).
 
 | `?interactive`
 | `?:interactive`
 | Not the supported full spelling. See the proposed deprecation of this alias, above.
 |===
 
-_Prohelp today:_ `intercept` matches an exact trigger (`?`, `help`, `--help`, `-h`, `--?`) or the same trigger followed by `:`, then splits the suffix on commas.
+_Prohelp today:_ `intercept` matches an exact trigger (`?`, `help`, `--help`, `-h`, `--?`) or the same trigger followed by `:`, then splits the suffix on commas and treats an unrecognised part as a locale (with a silent fallback to `en`).
 Glued tokens such as `?i` do not match (they are not exactly `?` and do not start with `?:`).
-`?:json` is swallowed as a locale; unrecognised suffixes fall back silently to `en`.
-The viewer keyword is still `interactive`.
-_Prohelp gap:_ accept glued keys on `?` as specified here; warn on `?:` forms for one release and then remove that form; rename the viewer keyword to `interact`; stop treating an unrecognised key as a locale (CH-16).
+There is no `-lang` switch. The viewer keyword is still `interactive`.
+_Prohelp gap:_ accept glued mode keys on `?` as specified here; honour `-lang <code>` for the locale (CH-10); warn on `?:` forms for one release, mapping locale-bearing suffixes to `-lang` as above, and then remove that form; rename the viewer keyword to `interact`; treat `?de` and any other unrecognised key as a CH-16 error (with a `-lang` hint when the token looks like a language code).
 
 == Bare invocation
 
@@ -226,8 +248,12 @@ _Prohelp gap:_ prohelp does not read the dispatcher, so it cannot check this; th
 CH-9:: A tool that declares a non-strict style MUST state it in its top-level help (CS-2).
 
 CH-10:: Help SHOULD be localized when the tool ships other languages, and MUST fall back to English when the requested locale is missing.
+The explicit override is `-lang <code>`, space-separated, following NS-15 (no `=` on hyphen switches), for example `git commit ?i -lang de` (<<ch-27>>).
+When `-lang` is absent, the tool SHOULD use the process locale (OS locale / `LANG` / `LC_ALL`, as prohelp does today).
+Whether `-lang` is help-only or a reserved global switch, and where it may appear on the line, is **PROPOSED** in <<ch-27>>.
 +
-_Prohelp today:_ locale blocks in the document, OS locale detection, overrides such as `?de` (<<ch-27>>), and fallback to `en`. The historical `?:de` spelling is deprecated; see <<ch-27>>.
+_Prohelp today:_ locale blocks in the document, OS locale detection, and fallback to `en`. Locale used to be a colon suffix (`?:de`) or, briefly proposed, a glued key (`?de`); both are replaced by `-lang`.
+_Prohelp gap:_ accept `-lang <code>` on a help invocation and resolve locale as: `-lang` if present, otherwise the process locale, otherwise English.
 
 == Source of truth
 
@@ -327,10 +353,10 @@ Each belongs in `openshellorg/prohelp` (or prohelp-cli where noted); until then 
 . *Trailing triggers* (CH-15): handle `<tool> <c> -help` / `-h` by mapping it to section `<c>`.
 . *Bare-invocation helper* (CH-5): one call that renders the Level 0 overview for a no-argument run.
 . *Beside-the-binary discovery in `intercept`* (CH-12): use the same discovery order as `help` and `--as-help` (prohelp's current spelling) instead of the current directory, and support an embedded document.
-. *JSON help* (CH-23): `?json` / `-help -json` emitting the field set in CH-23. The historical `?:json` spelling is deprecated (<<ch-27>>).
+. *JSON help* (CH-23): `?json` / `-help -json` emitting the field set in CH-23. The historical `?:json` spelling is deprecated (<<ch-27>>). Honour `-lang` when JSON help is requested.
 . *Dispatch cross-check* (CH-8): a way to compare the help document's commands with a list the tool supplies (for example from prohelp-cli's planned arsd.cli bridge) and fail `prohelp check` on a mismatch.
 . *C-compatible API* (CH-13): already planned in prohelp, needed for non-D tools.
-. *Glued help keys* (CH-27): accept `?i`, `?interact`, `?de`, `?json` (and the proposed combining rules); warn on `?:` forms for one release, then remove them; rename the viewer keyword from `interactive` to `interact`; do not treat an unrecognised key as a locale.
+. *Glued help keys and `-lang`* (CH-27, CH-10): accept mode-only glued keys (`?i`, `?interact`, `?json`, `?text`); honour `-lang <code>` for locale; warn on `?:` forms for one release (mapping `?:de,i` to `?i -lang de` and `?:de` to `? -lang de`), then remove them; rename the viewer keyword from `interactive` to `interact`; treat `?de` and other unrecognised keys as a CH-16 error, with a `-lang` hint when the token looks like a language code.
 
 == Conformance checklist
 
@@ -346,7 +372,7 @@ Each belongs in `openshellorg/prohelp` (or prohelp-cli where noted); until then 
 * [ ] Requested help on stdout, exit `0`; error help on stderr, exit `2`; no colour when piped (CH-17 to CH-19).
 * [ ] Help-system notices go to stderr and `PROHELP_QUIET=1` silences them (CH-20).
 * [ ] `<tool> ? *` dumps the help tree as text (CH-22); JSON help when available (CH-23, provisional).
-* [ ] Glued help keys (`?i`, `?interact`, `?de`, `?json`) are accepted; the colon form is not a supported spelling (CH-27).
+* [ ] Glued help keys (`?i`, `?interact`, `?json`, `?text`) are accepted; locale is `-lang <code>`; the colon form is not a supported spelling (CH-10, CH-27).
 * [ ] Every dispatch error names a working help command (CH-24).
 * [ ] JSON help carries option levels, operand types and children (CH-25, provisional).
 * [ ] `<tool> completions zsh|bash|fish|pwsh` prints a completion script (CH-26).
