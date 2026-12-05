@@ -87,8 +87,8 @@ The following release MUST reject the colon form entirely (a CH-16 usage error, 
 Whether glued keys (`?i`, `?json`) get the same one-release warning (`use: -help/i`) is **PROPOSED**.
 Exact triggers (`?`, `help`, `-help`, `-h`, `--help`, `--?`) are unchanged by the colon path.
 +
-**Keyword (DECIDED, Ryan, 2026-12-05).** The opt-in viewer mode is spelled `interact` in full and `i` in short (`help/interact`, `help/i`, `-help/interact`, `-help/i`).
-The former keyword `interactive` is renamed to `interact` and is not the supported full spelling.
+**Keywords (DECIDED, Ryan, 2026-12-05).** The opt-in viewer mode is spelled `i` (short), `interact` and `interactive` (long forms): `help/i`, `help/interact`, `help/interactive`, `-help/i`, `-help/interact` and `-help/interactive`. All three are accepted, mean the same thing and print no warning; `interactive` is neither an error nor a deprecated alias. Docs and help SHOULD teach `i` and `interact`.
+The single-pane fallback of the viewer is its own mode, `pane` (`help/pane`, `-help/pane`; DECIDED 2026-12-05). See the reserved-modes table.
 +
 **Origin.** The colon form was introduced in prohelp v0.1.0 (commit `9b16e20`, 2026-05-27) as a hybrid console parameter that "isolates help system parameters (like locales and output formats) from actual subcommand navigation tokens."
 That suffix sits on the `?` trigger itself.
@@ -122,14 +122,14 @@ Do not parse it as a locale and do not fall back to English: today's `intercept`
 The reserved mode registry is closed.
 New mode keywords MUST be added to this table and MUST NOT be valid ISO 639 primary language subtags, so a typo like `help/de` stays an unknown key with a `-lang` hint rather than becoming a new mode.
 
-.Reserved modes (PROPOSED)
+.Reserved modes (spellings DECIDED 2026-12-05; registry rules PROPOSED)
 [cols="1,1,3"]
 |===
 | Short | Full | Meaning
 
 | `i`
-| `interact`
-| Opt-in interact viewer (CH-21). Nested windows by default; a single-pane fallback is forced by a reserved key whose name is not yet chosen (TBD).
+| `interact`, `interactive`
+| Opt-in interact viewer (CH-21). Nested windows by default; the single-pane fallback is the separate mode `pane` (DECIDED 2026-12-05).
 
 | (none)
 | `text`
@@ -139,10 +139,12 @@ New mode keywords MUST be added to this table and MUST NOT be valid ISO 639 prim
 | `json`
 | JSON help (CH-23).
 
-| TBD
-| TBD
-| Force the current single-pane viewport (the inner fallback switch). The name is added to this table when it is chosen; it MUST also satisfy the ISO 639 rule.
+| (none)
+| `pane`
+| DECIDED name. Open the viewer in the current single-pane viewport, with no nested windows: the fallback for sessions where nested windows are not wanted or not possible (CH-21). It is a mode of its own, so under the one-mode rule it does not combine with `i` (`-help/i -help/pane` is a CH-16 error).
 |===
+
+*ISO 639 check of the decided spellings (2026-12-05).* None of them is a language code: `i` is one letter; `text`, `json` and `pane` are four letters; `interact` and `interactive` are eight and eleven. ISO 639-1 codes are two letters and ISO 639-2/-3 codes three. BCP 47 allows four-letter language subtags but assigns none (the IANA Language Subtag Registry, File-Date 2026-11-30, has no language subtag of four or more letters outside the private-use range `qaa..qtz`), and ISO 639-3 (table dated 2026-10-15) has no `pane`, `text`, `json`, `interact` or `interactive`. A future mode MUST pass the same check.
 
 **PROPOSED: no prefix abbreviation.**
 Only the spellings in the table are accepted.
@@ -150,7 +152,7 @@ Only the spellings in the table are accepted.
 Prefix matching would become ambiguous as modes are added (`help/in` would also be easy to typo or to confuse with a language code).
 
 **PROPOSED: one mode per invocation, no commas, no second mode token.**
-Modes can be thought of as two axes -- presentation (`i` / `interact`, `text`, and the TBD pane fallback) and output format (`json`) -- but help produces one result, so this rule does not let them combine.
+Modes can be thought of as two axes -- presentation (`i` / `interact` / `interactive`, `pane`, `text`) and output format (`json`) -- but help produces one result, so this rule does not let them combine.
 A namespace-form token carries exactly one mode or format. There are no commas in a key (`-help/i,json` is an unknown key, CH-16).
 An invocation accepts at most one mode or format key. A second such token (`-help/i -help/json`, or `help/i` together with `-help/json`) is a CH-16 error, not a combination and not a topic path.
 Conflicting or duplicate keys are the same error.
@@ -165,10 +167,10 @@ The decided spelling is `-lang` with a space-separated value, not `+lang`. `+lan
 +
 **PROPOSED: relation to CH-10.** Locale resolution is: (1) `-lang <code>` if present; (2) otherwise the process locale, as prohelp does today (OS locale / `LANG` / `LC_ALL`); (3) English, if the requested or detected locale is missing from the help document. `-lang` with an unknown or unsupported code still falls back to English (CH-10) and SHOULD say so on stderr.
 
-**PROPOSED: former aliases.**
+**Former aliases.**
 prohelp's `intercept` today accepts `interactive` (and also `viewport` and `tui`) as aliases of the viewer, and `txt` and `static` as aliases of `text`.
-Whether `interactive` is kept as a deprecated alias for one release (with a warning `use: -help/interact` or `use: -help/i`), or is rejected immediately as an unknown key, is left for Ryan to confirm.
-This proposal drops `viewport`, `tui`, `txt` and `static` (same unknown-key error), leaving only the table spellings.
+`interactive` stays, as a DECIDED long form (2026-12-05), with no warning and no deprecation clock.
+**PROPOSED:** drop `viewport`, `tui`, `txt` and `static` (same unknown-key error), leaving only the table spellings.
 
 .Worked examples
 [cols="2,2,3"]
@@ -225,7 +227,11 @@ This proposal drops `viewport`, `tui`, `txt` and `static` (same unknown-key erro
 
 | `help/interactive` or `-help/interactive`
 | `?:interactive`
-| Not the supported full spelling. See the proposed deprecation of this alias, above.
+| Interact viewer, process locale (a DECIDED long form, the same as `help/interact`; no warning).
+
+| `help/pane` or `-help/pane`
+| (none)
+| Interact viewer in the single-pane viewport (DECIDED name).
 |===
 
 .CH-27 status at a glance
@@ -234,11 +240,11 @@ This proposal drops `viewport`, `tui`, `txt` and `static` (same unknown-key erro
 | Status | What
 
 | DECIDED (Ryan, 2026-12-05)
-| The spellings `help/i`, `help/interact`, `-help/i`, `-help/interact`, `-help/json`, `help/json`, `-help/text`, `help/text`; `/` as the separator; both positions (`git help/i commit`, `git commit -help/i`); they replace glued `?i` keys; the keyword `interact`; no `-h/i`; locale is the separate `-lang` switch (CH-29); the `?:` one-release deprecation.
+| The spellings `help/i`, `help/interact`, `help/interactive`, `help/pane`, `-help/i`, `-help/interact`, `-help/interactive`, `-help/pane`, `-help/json`, `help/json`, `-help/text`, `help/text`; `/` as the separator; both positions (`git help/i commit`, `git commit -help/i`); they replace glued `?i` keys; the keywords `i`, `interact` and `interactive` (all accepted, no warning); the single-pane mode `pane`; no `-h/i`; locale is the separate `-lang` switch (CH-29); the `?:` one-release deprecation.
 | PROPOSED (normative below so implementers can build and test it)
 | How a token is recognised (positions, topic path); unknown mode is a CH-16 error; no prefix matching; the closed registry and its ISO 639 guard; one mode per invocation; the one-release warning for leftover glued `?i`.
 | OPEN
-| Whether `interactive` stays a one-release alias; the name of the single-pane fallback key; whether `-lang` is global or help-only and a help-local `-help {lang: de}` override (CH-29).
+| Whether `-lang` is global or help-only and a help-local `-help {lang: de}` override (CH-29).
 | LEANING (not final)
 | Abandon `?` as a help trigger. `?` is still documented (CH-3) and still not removed.
 |===
@@ -336,13 +342,17 @@ lang-switch      = "-lang" SP code                         ; CH-29, anywhere on 
 | `0`, then `2`
 
 | `help/interactive`
-| OPEN: either served with `warning: 'interactive' is deprecated` and `  use: -help/i`, exit `0`, or rejected like `help/inter` with `did you mean: interact`, exit `2`
-| `0` or `2`
+| DECIDED: served exactly like `help/interact`, with no warning
+| `0`
+
+| `-help/i -help/pane`
+| `error: only one help mode is allowed (got 'i' and 'pane')` (CH-16)
+| `2`
 |===
 _Prohelp today:_ `intercept` matches an exact trigger (`?`, `help`, `--help`, `-h`, `--?`) or the same trigger followed by `:`, then splits the suffix on commas and treats an unrecognised part as a locale (with a silent fallback to `en`).
 Glued tokens such as `?i` do not match (they are not exactly `?` and do not start with `?:`).
-There is no `-lang` switch, and no `help/i` or `-help/i` recognition. The viewer keyword is still `interactive`.
-_Prohelp gap:_ accept `help/<key>` and `-help/<key>` as specified here (`i` / `interact`, `json`, `text`); honour `-lang <code>` for the locale (CH-10); warn on `?:` forms for one release, mapping locale-bearing suffixes to `-lang` and mode suffixes to the namespace form, and then remove that form; do not treat `-h/<key>` as a mode token; rename the viewer keyword to `interact`; treat `help/de` and any other unrecognised key as a CH-16 error (with a `-lang` hint when the token looks like a language code).
+There is no `-lang` switch, and no `help/i` or `-help/i` recognition. The viewer keyword is `interactive` (kept, DECIDED); `i`, `interact` and `pane` are not recognised yet.
+_Prohelp gap:_ accept `help/<key>` and `-help/<key>` as specified here (`i` / `interact` / `interactive`, `pane`, `json`, `text`); honour `-lang <code>` for the locale (CH-10); warn on `?:` forms for one release, mapping locale-bearing suffixes to `-lang` and mode suffixes to the namespace form, and then remove that form; do not treat `-h/<key>` as a mode token; add `interact` and `i` beside the existing `interactive` (all three accepted, no warning); treat `help/de` and any other unrecognised key as a CH-16 error (with a `-lang` hint when the token looks like a language code).
 
 == Compatibility and incompatibilities
 
@@ -351,7 +361,7 @@ CH-28:: **DECIDED (Ryan, 2026-12-05).** A conforming tool MUST ship a help page,
 The page MUST say which official spellings are simply unavailable on a given shell, and why, rather than offering a second official spelling as a fallback.
 In particular:
 +
-* The intensity suffix `!` (NS-15) is the official form. There is no `~` fallback (this reverses the 2026-10-26 decision that `~` was the official stand-in). Interactive bash and zsh expand `!` by default (history expansion). On those shells, unless the user has turned history expansion off (`set +H`, `unsetopt BANG_HIST`), the `!` form is not available. The same is true of cmd.exe when delayed expansion is on.
+* Intensity is a level value (`-clean 2`, `-verbose 0`; NS-15, DECIDED 2026-12-05), which needs no special character and reaches the tool unchanged in every shell tested. The `!` / `!!` suffix survives only as an optional open-shell shorthand (NS-15), so a page that shows it MUST say it is open-shell-only in practice: interactive bash and zsh expand `!` by default (history expansion), so unless the user has turned history expansion off (`set +H`, `unsetopt BANG_HIST`) the shorthand is not available there, and the same is true of cmd.exe when delayed expansion is on. There is no `~` fallback (this reverses the 2026-10-26 decision); the portable spelling is the level value.
 * The help tokens `?`, `??` and the replaced glued keys such as `?i` (CH-3) are glob characters in bash and zsh. On those shells the unquoted form is not available (it may expand to filenames, vanish under `nullglob`, or error under `nomatch` / `failglob`). The current supported mode form is `help/i` and `-help/i` (CH-27), which is not a glob. Ryan is leaning toward abandoning `?` as a trigger, which would shrink this bullet; `?` is not removed yet.
 * In Git Bash and MSYS2, do not document `-h/i` or any one-letter switch plus `/mode`: those arguments are rewritten before a native tool sees them (measured 2026-12-05: `-h/i` arrived as `-hI:/`). The decided forms `help/i` and `-help/i` arrived unchanged.
 * Dotted names are not used for nested options or help modes. In Windows PowerShell 5.1 and PowerShell 7.7 an unquoted `-video.codec x264` is split into `-video`, `.codec` and `x264` before a native program sees it (measured 2026-12-05, and reproduced by D Lang with `cmd /c echo`). The nested form is `/` (`-video/codec x264`, xref:concept-command-namespace.adoc#namespace-separator[NS-15]); a page or help text that shows a dotted spelling is wrong.
@@ -405,7 +415,7 @@ The page SHOULD be a top-level help section named `compatibility`, so it is reac
 | `-clean!`, `-clean!!`
 | interactive bash, zsh; cmd with delayed expansion
 | History or delayed expansion rewrites the word. Not available unless the user turned it off (`set +H`, `unsetopt BANG_HIST`).
-| the form is not available there; there is no `~` stand-in
+| the shorthand is not available there; write the level value (`-clean 1`, `-clean 2`), which works everywhere; there is no `~` stand-in
 
 | `-video.codec`
 | PowerShell 5.1, 7.7
@@ -584,10 +594,10 @@ CH-20:: Notices about the help system itself (missing metadata, missing shell wr
 +
 _Prohelp today:_ suppressible with `PROHELP_QUIET=1`.
 
-CH-21:: An interactive full-screen help viewer MAY be offered, but MUST be opt-in (for example `-help/i` or `help/i`, long form `-help/interact` / `help/interact`, <<ch-27>>) and MUST NOT start when stdout is not a terminal.
+CH-21:: An interactive full-screen help viewer MAY be offered, but MUST be opt-in (for example `-help/i` or `help/i`, long forms `-help/interact` / `-help/interactive`, and `-help/pane` for the single-pane viewport, <<ch-27>>) and MUST NOT start when stdout is not a terminal.
 +
 _Prohelp today:_ `?:i` / `?:interactive` opens the TUI only when stdout is a TTY; otherwise text help prints.
-_Prohelp gap:_ the supported spellings are `-help/i`, `help/i`, `-help/interact` and `help/interact` (the full keyword is `interact`, not `interactive`; DECIDED 2026-12-05). The colon form is deprecated, and glued `?i` keys are replaced (<<ch-27>>).
+_Prohelp gap:_ the supported spellings are `-help/i`, `help/i`, `-help/interact`, `help/interact`, `-help/interactive` and `help/interactive` (all accepted, DECIDED 2026-12-05), plus `-help/pane` and `help/pane` for the single-pane viewport (DECIDED name). The colon form is deprecated, and glued `?i` keys are replaced (<<ch-27>>).
 
 == Machine-readable help
 
@@ -601,7 +611,7 @@ The field names are a public interface (CO-13).
 _Prohelp gap:_ prohelp has no JSON output. Until it does, this rule is *provisional*: a tool is not marked non-conforming for missing it, and the field set above is the requirement for prohelp to implement.
 
 [[ch-25]]
-CH-25 (PROVISIONAL):: The JSON help of CH-23 SHOULD describe options precisely enough for shell tooling. Each option object carries `name`, `aliases`, `summary`, and when they apply: `levels` (an array whose entry _i_ is the meaning of the option with _i_+1 intensity suffixes, `-clean!` … `-clean!!!`), `operand` (`name`, `type` one of `path`, `file`, `dir`, `string`, `int`, `enum`, and `values` for `enum`) and `children` (options one dash deeper under the NS-15 hierarchy candidate, nested to any depth). Each command carries `operands` with the same `name`/`type`/`values` shape, options that apply everywhere go in `global_options`, and the document carries the tool `version` so consumers can cache it per version. Provisional until the repeated-dash question (NS-15) is decided and prohelp emits it.
+CH-25 (PROVISIONAL):: The JSON help of CH-23 SHOULD describe options precisely enough for shell tooling. Each option object carries `name`, `aliases`, `summary`, and when they apply: `levels` (an array whose entry _i_ is the meaning of the option at the _i_-th declared level; with the DECIDED level-as-value rule, 2026-12-05, the entries are keyed by the level value, `-clean 1`, `-clean 2`, `-clean high`, and a `level` switch also carries `"type": "level"` and its accepted `values`; the older `!`-count reading applies only to the optional open-shell shorthand), `operand` (`name`, `type` one of `path`, `file`, `dir`, `string`, `int`, `enum`, and `values` for `enum`) and `children` (options one dash deeper under the NS-15 hierarchy candidate, nested to any depth). Each command carries `operands` with the same `name`/`type`/`values` shape, options that apply everywhere go in `global_options`, and the document carries the tool `version` so consumers can cache it per version. Provisional until the repeated-dash question (NS-15) is decided and prohelp emits it.
 
 [[ch-26]]
 CH-26:: A tool SHOULD generate shell completions from the same help source: `<tool> completions zsh|bash|fish|pwsh` prints a completion script for that shell on stdout. This is the baseline. An OPTIONAL shell companion (xref:ROOT:concept-command-namespace.adoc#shell-companion[NS-15 shell companion]) may add more on top for interactive bash and zsh, but a tool MUST NOT depend on one.
@@ -627,9 +637,9 @@ Each belongs in `openshellorg/prohelp` (or prohelp-cli where noted); until then 
 . *JSON help* (CH-23): `-help/json` / `help/json` / `-help -json` emitting the field set in CH-23. The historical `?:json` spelling is deprecated (<<ch-27>>). Honour `-lang` when JSON help is requested.
 . *Dispatch cross-check* (CH-8): a way to compare the help document's commands with a list the tool supplies (for example from prohelp-cli's planned arsd.cli bridge) and fail `prohelp check` on a mismatch.
 . *C-compatible API* (CH-13): already planned in prohelp, needed for non-D tools.
-. *Compatibility and incompatibilities page* (CH-28): ship a help page (or a clearly titled section) that lists official spellings that are simply unavailable on a given shell (at least unquoted `?` / `??` / glued keys in bash and zsh, and the `!` intensity suffix in interactive bash and zsh), and points at the remaining official spellings (`-help`, and `!` only where the shell passes it through). Do not teach `~` as a fallback.
+. *Compatibility and incompatibilities page* (CH-28): ship a help page (or a clearly titled section) that lists official spellings that are simply unavailable on a given shell (at least unquoted `?` / `??` / glued keys in bash and zsh, and the optional `!` intensity shorthand in interactive bash and zsh), and points at the remaining official spellings (`-help`; level values such as `-clean 2`, which every shell passes through; and `!` only where the shell passes it through). Do not teach `~` as a fallback.
 . *`-lang` code forms and errors* (CH-29): accept BCP 47, POSIX-style (`en_us`) and hyphenless codes case-insensitively, normalize to BCP 47, reject `.codeset` / `@modifier`, fall back from `de-AT` to `de` to English with a stderr notice, and use the error table of CH-29. Both readings of the scope must pass the help cases.
-. *Namespace-form help modes and `-lang`* (CH-27, CH-10): accept `help/<key>` and `-help/<key>` (`i` / `interact`, `json`, `text`); do not treat `-h/<key>` as a mode; honour `-lang <code>` for locale; warn on `?:` forms for one release (mapping `?:de,i` to `-help/i -lang de` and `?:de` to `-help -lang de`), then remove them; rename the viewer keyword from `interactive` to `interact`; treat `help/de` and other unrecognised keys as a CH-16 error, with a `-lang` hint when the token looks like a language code.
+. *Namespace-form help modes and `-lang`* (CH-27, CH-10): accept `help/<key>` and `-help/<key>` (`i` / `interact` / `interactive`, `pane`, `json`, `text`); do not treat `-h/<key>` as a mode; honour `-lang <code>` for locale; warn on `?:` forms for one release (mapping `?:de,i` to `-help/i -lang de` and `?:de` to `-help -lang de`), then remove them; keep `interactive` as a long form with no warning, and add `interact`, `i` and `pane`; treat `help/de` and other unrecognised keys as a CH-16 error, with a `-lang` hint when the token looks like a language code.
 
 == Conformance checklist
 
@@ -645,9 +655,10 @@ Each belongs in `openshellorg/prohelp` (or prohelp-cli where noted); until then 
 * [ ] Requested help on stdout, exit `0`; error help on stderr, exit `2`; no colour when piped (CH-17 to CH-19).
 * [ ] Help-system notices go to stderr and `PROHELP_QUIET=1` silences them (CH-20).
 * [ ] `<tool> ? *` dumps the help tree as text (CH-22); JSON help when available (CH-23, provisional).
-* [ ] Namespace-form help modes (`help/i`, `-help/i`, `help/interact`, `-help/json`, and the other CH-27 spellings) are accepted; locale is `-lang <code>`; the colon form and glued `?i` keys are not the supported spelling (CH-10, CH-27).
+* [ ] Namespace-form help modes (`help/i`, `-help/i`, `help/interact`, `help/interactive`, `help/pane`, `-help/json`, and the other CH-27 spellings) are accepted, `interactive` without a warning; locale is `-lang <code>`; the colon form and glued `?i` keys are not the supported spelling (CH-10, CH-27).
 * [ ] A compatibility/incompatibilities help page (or section named `compatibility`) has the required sections of CH-28 (verified-on, unavailable spellings, always-works, legacy lowering), covers glob `?`, history `!`, PowerShell dotted splitting, Git Bash one-letter `/` rewrites and, where shown, the bash arrow danger, and does not teach `~` as a fallback (CH-28).
 * [ ] `-lang <code>` accepts BCP 47, `en_us` and hyphenless codes; resolves `-lang`, then the OS locale, then English; rejects `-lang=de`, a missing or repeated value and a malformed code with exit `2`; falls back to English with a notice for an unsupported code (CH-29).
+* [ ] Intensity options are `level`-typed switches (`-clean 2`, `-verbose 0`; NS-15): the next token is the level only if it is in the declared enum, `0` means disabled, and `-clean2` or `-clean=2` is a usage error.
 * [ ] The CH-27 error cases of the error table (unknown mode, prefix, two modes, commas, empty key, `-h/i`) exit `2` with the stated messages.
 * [ ] Every dispatch error names a working help command (CH-24).
 * [ ] JSON help carries option levels, operand types and children (CH-25, provisional).

@@ -175,7 +175,7 @@ This keeps `<command> help` valid alongside `-help`, and reconciles xref:standar
 
 Both are written the same way; what matters to the parser is the arity the namespace declares.
 
-*PROPOSED: fixed arity.* The namespace declares each switch's arity, and there are no optional values. A plain switch takes 0 values; a value switch takes exactly 1, space-separated (like PowerShell's `-Recurse` and `-Depth 5`). Fixed arity is about switch/operand predictability, not about disambiguating hyphen-leading values (which are handled by the double-quote rule above). A fuller taxonomy based on programming-language elements may come later.
+*PROPOSED: fixed arity.* The namespace declares each switch's arity, and there are no optional values. A plain switch takes 0 values; a value switch takes exactly 1, space-separated (like PowerShell's `-Recurse` and `-Depth 5`). *The one exception is DECIDED (2026-12-05):* a switch declared with the schema `level` type takes 0 or 1 value, and the parser takes the next token as its value only if that token is in the declared level enum (<<intensity-level>>). The enum, not position, resolves the tension with fixed arity: `-clean` alone is the tool's default level, `-clean 2` is level 2, and `-clean Makefile` is a bare `-clean` followed by an operand. Fixed arity is about switch/operand predictability, not about disambiguating hyphen-leading values (which are handled by the double-quote rule above). A fuller taxonomy based on programming-language elements may come later.
 
 *PROPOSED: bare assignment.* A bare `name=value` token, with no hyphen, as in `dd if=disk.img` and `make CC=clang`. It is recognized only when the namespace declares `name` as an assignment at that position; anywhere else the token is a value, and `:` forces a value. Caveats: it breaks the earlier idea that variables carry a `-`, and a value that itself contains `=` (`key=a=b`, a URL query) needs a defined split rule (first `=` only) or `:`.
 
@@ -296,9 +296,55 @@ So documentation, help and completions MUST show only the long forms (two letter
 *Status: DECIDED (Ryan, 2026-12-05).* In open-shell's native (`oso`) syntax there are no `--` tokens: no GNU-style `--long`, no `--x` / `---x` repeated-dash depth or intensity, and no bare `--` end-of-options marker. Scope comes from the schema and from where a token sits, not from how many dashes it has; hyphen-leading values are quoted (`-output "-final.mkv"`, DECIDED 2026-11-29).
 
 * *Legacy shells are unchanged.* On the legacy path `--long` stays a deprecated alias with the warnings of <<legacy-double-dash>> until its removal date, and a bare `--` may still end options there. Tool libraries keep accepting it with a warning; positional hyphen-leading values still fall back to `:` or `./`.
-* *Effect on the candidates below.* Candidate A (intensity by repeated dashes) and Candidate B (hierarchy by dash depth) both need repeated dashes, so neither applies to native syntax. Candidate B's job is done by records and the `/` form above; intensity stays the suffix `!` (<<intensity-suffix>>). Whether the legacy text of Candidate B is formally withdrawn, or kept until a prototype of records exists, is OPEN (schema-first seed, D19).
+* *Effect on the candidates below.* Candidate A (intensity by repeated dashes) and Candidate B (hierarchy by dash depth) both need repeated dashes, so neither applies to native syntax. Candidate B's job is done by records and the `/` form above; intensity is a level value (<<intensity-level>>; the `!` suffix survives only as an optional open-shell shorthand, <<intensity-suffix>>). Whether the legacy text of Candidate B is formally withdrawn, or kept until a prototype of records exists, is OPEN (schema-first seed, D19).
 * *Considered and rejected, not decided:* modifier tokens spelled `--1` to `--9`, `--low`, `--med`, `--high` and `--0`. They depend on the retired prefix and are not adopted.
-* *PROPOSED (D Lang), not confirmed:* an intensity *level* is the switch's own value (`-clean 2`, `-clean high`, `-verbose 0`, with a shared level type of 0 to 9 plus `low` / `med` / `high`, 0 meaning off). It would make the value optional for `level`-typed switches only, which amends the fixed-arity proposal for those switches.
+* *DECIDED (Ryan, 2026-12-05):* an intensity *level* is the switch's own value (`-clean 2`, `-clean high`, `-verbose 0`, with a shared level type of 0 to 9 plus `low` / `med` / `high`, 0 meaning off). It replaces repeated-switch and dash-count intensity. See <<intensity-level>>.
+
+[#intensity-level]
+=== Intensity is a level value (decided)
+
+*Status: DECIDED (Ryan, 2026-12-05, relayed by D Lang).* A switch's intensity is its own typed value, not a count of dashes, a repeated switch or a suffix character. The value type is a shared, schema-declared `level` type. This REPLACES repeated-switch intensity (`-v -v -v`), hyphen-count intensity (`--x`, `---x`; Candidate A below) and the `!` / `!!` suffix as the intensity mechanism. The `!` / `!!` suffix remains only as an optional open-shell shorthand (<<intensity-suffix>>), marked OPEN as to how it maps onto levels.
+
+[source,abnf]
+----
+level-switch = "-" name [ SP level ]       ; the value is optional, and only for level-typed switches
+level        = digit / "low" / "med" / "high"   ; the closed enum, as the schema narrows it for this switch
+digit        = "0" / "1" / "2" / "3" / "4" / "5" / "6" / "7" / "8" / "9"
+----
+
+. *Type (DECIDED).* The schema type `level` accepts `0` to `9` and the words `low`, `med` and `high`. A switch MAY declare a narrower subset (for example `0`, `1`, `2`, `high`). The words are case-sensitive and lower case. A tool MUST reject, or parse as an operand (rule 3), any other token.
+. *Zero (DECIDED).* `0` means disabled, for any option that normally starts at 1: `-verbose 0` turns verbosity off, `-clean 0` turns cleaning off. A `level` switch that is absent is the tool's own default, which is not necessarily the same as `0`.
+. *Arity (DECIDED).* A `level` switch takes 0 or 1 value. The parser takes the next token as the value if and only if that token is in the switch's declared level enum. Otherwise the switch stands alone at the tool's default level (typically 1) and the token is whatever it would have been anyway (a node, a switch or an operand). So `-clean 2` and `-clean high` are levels, `-clean Makefile` is `-clean` plus an operand, and `-clean 12` is `-clean` plus the operand `12` (a tool that takes no operands then reports `unexpected operand '12'` with the hint `levels are 0 to 9, low, med, high`, CD-8, exit `2`). This is the only exception to fixed arity (<<switch-kinds>>), and the closed enum is what keeps it unambiguous. `-clean=2` is a usage error as for any hyphen switch.
+. *Order (DECIDED).* The value follows its switch immediately. It is never glued (`-clean2` is an unknown option) and never a separate modifier token.
+. *Shells (DECIDED).* The level value contains no special character in any listed shell, so it needs no per-shell rule and no entry on a compatibility page (CH-28).
+. *Legacy argv (DECIDED).* The flat argv is the same as the native form: `-clean 2`. Nothing is lowered.
+
+.Level examples
+[cols="2,3"]
+|===
+|Line |Meaning
+
+|`vcs -verbose`
+|`-verbose` at the tool's default level (typically 1).
+
+|`vcs -verbose 3`
+|Level 3.
+
+|`vcs -verbose 0`
+|Verbosity off.
+
+|`install -clean high ripgrep`
+|Level `high`; `ripgrep` is the operand.
+
+|`install -clean ripgrep`
+|Bare `-clean`; `ripgrep` is not in the enum, so it is the operand.
+
+|`install -clean 2`
+|Level 2, no operand. A tool that requires an operand reports a missing operand (CD-8), not a bad level.
+|===
+
+*OPEN, for the schema-first seed:* how `-clean!!` (the shorthand) maps onto a level (D16); whether the spelled-out form `-clean/level 2` also stays (D17); the numeric value of the words (whether `low`, `med` and `high` are fixed numbers such as 1, 5 and 9 or only ordered labels per tool); and how to pass an operand that is itself a level word immediately after a level switch (put the operand before the switch, or quote it; not specified here).
+
 [#legacy-double-dash]
 === `--long` is a deprecated legacy alias (decided)
 
@@ -366,7 +412,7 @@ $ encode -codec x264 --crf 23 --preset slow -output out.mkv
 
 *Why.* Ordering alone cannot show whether an option is a sibling or a child. A parser could work it out from a hidden schema ("`-crf` only belongs to codecs, so attach it to `-codec`"), but then the user has to know that schema to read the line, which breaks their mental model of what they typed. Dash depth puts the tree on the command line. It matches prohelp's hierarchical help: `help -codec` lists the children of `-codec`, and the same children are what may follow it with `--`.
 
-*Intensity moves to a suffix.* Under this candidate, repeated dashes are taken by depth, so intensity is written as a suffix on the option word. The suffix is `!` (decided by Ryan, see <<intensity-suffix>>):
+*Intensity moves to a suffix.* Under this candidate, repeated dashes are taken by depth, so intensity was written as a suffix on the option word (the `!` shorthand, <<intensity-suffix>>). It is now a level value (<<intensity-level>>); the lines below show the shorthand:
 
 [source,text]
 ----
@@ -385,9 +431,9 @@ $ install -clean!! ripgrep
 Repeated `-` keeps no meaning.
 
 [#intensity-suffix]
-==== Intensity suffix `!` (no `~` fallback)
+==== Intensity suffix `!` (optional open-shell shorthand; no `~` fallback)
 
-*Decided (Ryan):* `!` is the canonical intensity suffix (`-force!`, `-clean!!`). Ryan: shells that break `!` "need to get on my level, not I on theirs". The hierarchy candidate as a whole stays OPEN; the suffix character does not.
+*Status (amended 2026-12-05):* intensity itself is now a level value (<<intensity-level>>), which works in every shell. The suffix `!` is kept only as an optional open-shell native shorthand (`-clean!!`); how it maps onto levels is OPEN (schema-first seed, D16), and legacy shells and tool libraries do not need it. The rest of this section is about the shorthand and why it is unavailable in some shells. *Earlier decision (Ryan):* `!` is the canonical intensity suffix (`-force!`, `-clean!!`). Ryan: shells that break `!` "need to get on my level, not I on theirs". The hierarchy candidate as a whole stays OPEN; the suffix character does not.
 
 * *Non-conforming shells.* Interactive bash and interactive zsh expand `!` (history expansion) by default, so `-clean!!` arrives as `-clean` followed by the previous command line. These shells are NON-CONFORMING for OSO unless history expansion is turned off. The fix, in the rc file:
 +
@@ -406,7 +452,7 @@ unsetopt BANG_HIST
 A tool cannot change its parent shell, so this is user setup. An OSO installer or setup script MAY add these lines.
 * *No `~` fallback (DECIDED 2026-12-05, Ryan; reverses 2026-10-26).* There is no official stand-in for `!`. The earlier rule that conforming tools MUST accept `~` with the same meaning as `!` (`-force~`, `-clean~~`), and that docs and help teach `~` on interactive bash and zsh, is reversed. Conforming tools MUST NOT treat a trailing `~` as intensity. A token such as `-clean~` or `-clean~~` is an unknown option (CD-8), and the error SHOULD point at the tool's compatibility/incompatibilities help page (xref:standard-cli-help.adoc#ch-28[CH-28]).
 On shells that mangle `!` (interactive bash and zsh with history expansion on, which is the default; cmd.exe with delayed expansion on), the `!` form is simply not available. Each tool's help MUST explain this on that compatibility page, rather than offering a second official spelling.
-* *Which spelling docs and help teach (amended 2026-12-05).* Documentation, instructions and tool help teach `!` as the official form, and teach that it is unavailable in interactive bash and zsh unless history expansion is off, and in cmd when delayed expansion is on. They do not teach `~`. Turning history expansion off (`set +H`, `unsetopt BANG_HIST`, above) is how a bash or zsh user becomes conforming and can type `!`.
+* *Which spelling docs and help teach (amended 2026-12-05).* Documentation, instructions and tool help teach the level value (`-clean 2`) as the portable spelling, and teach `!` only as the optional open-shell shorthand, which is unavailable in interactive bash and zsh unless history expansion is off, and in cmd when delayed expansion is on. They do not teach `~`. Turning history expansion off (`set +H`, `unsetopt BANG_HIST`, above) is how a bash or zsh user becomes conforming and can type `!`.
 * *No guard against mangled `!` (Decided, Ryan).* "If someone attempts to use the wrong syntax in zsh, they should just see bad output." Tools do not try to detect arguments that history expansion has mangled (`-cleanpython3 ...`), and help carries no extra warning about it beyond the compatibility page (CH-28): the user gets whatever the mangled arguments produce, usually an unknown-option usage error (CD-8). Quoted `'-clean!!'` may reach the tool; that is a shell fact, not a taught official fallback.
 * *Shell companion.* An OPTIONAL companion for interactive bash and zsh may warn, before the line is accepted, that `!` will be mangled and may point at CH-28. It MUST NOT rewrite `!` to `~` (the earlier rewrite is withdrawn). See <<shell-companion>>.
 
@@ -474,11 +520,11 @@ This section is OPTIONAL and separate from the library MUSTs above. Tools MUST N
 |`accept-line` widget
 |`bind -x` with an Enter macro
 
-|Completion: commands, options at each depth (under the hierarchy candidate, a `--child` is offered only after its `-parent`), intensity levels shown as `!` only where the shell passes `!` through (not as `~`), enum and path operands
+|Completion: commands, options at each depth (under the hierarchy candidate, a `--child` is offered only after its `-parent`), level values (`0` to `9`, `low`, `med`, `high`, from the schema) for `level` switches, and the `!` shorthand only where the shell passes `!` through (never as `~`), enum and path operands
 |`compdef`, with descriptions
 |`complete -F`
 
-|Highlighting of illegal NS-15 tokens: letter-hyphen names (`-f-stop`), mixed groups (`-x-dry-run`), orphan children, undeclared names (`-xvz` only if the tool does not declare it), too many intensity levels. Bare words are never highlighted as options; they are nodes only where the namespace declares one at that position, otherwise values (<<token-kinds>>)
+|Highlighting of illegal NS-15 tokens: letter-hyphen names (`-f-stop`), mixed groups (`-x-dry-run`), orphan children, undeclared names (`-xvz` only if the tool does not declare it), a value outside the declared level enum. Bare words are never highlighted as options; they are nodes only where the namespace declares one at that position, otherwise values (<<token-kinds>>)
 |Live, as you type (`region_highlight`)
 |A warning when you press Enter, or on a key; bash cannot colour part of the line as you type
 
