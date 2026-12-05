@@ -281,7 +281,7 @@ $ install -clean!! ripgrep
 Repeated `-` keeps no meaning.
 
 [#intensity-suffix]
-==== Intensity suffix `!` and the fallback `~`
+==== Intensity suffix `!` (no `~` fallback)
 
 *Decided (Ryan):* `!` is the canonical intensity suffix (`-force!`, `-clean!!`). Ryan: shells that break `!` "need to get on my level, not I on theirs". The hierarchy candidate as a whole stays OPEN; the suffix character does not.
 
@@ -300,43 +300,11 @@ unsetopt BANG_HIST
 ----
 +
 A tool cannot change its parent shell, so this is user setup. An OSO installer or setup script MAY add these lines.
-* *Fallback suffix `~` (Decided, Ryan: "Yes, ~ is the fallback").* Conforming tools MUST accept `~` with exactly the same meaning as `!` (`-force~`, `-clean~~`), only as a stand-in for `!` in shells that mangle it. `~` was the only tested character that is not already a sigil (`+` is taken by free flags) and reached the program unchanged in every shell tested, including zsh with `extendedglob` (a trailing `~` is not a pattern) and bash/zsh tilde expansion (which only applies at the start of a word).
-* *Which spelling docs and help teach (Decided, Ryan).* "The docs/instructions should/will teach different syntax for those shells until they redress their bad choice." Documentation, instructions and tool help teach `~` for interactive bash and zsh (and any other shell that is not OSO certified for `!`) until those shells fix it, and `!` everywhere else. The canonical spelling is still `!`. Turning history expansion off (`set +H`, `unsetopt BANG_HIST`, above) is how a bash or zsh user becomes conforming and can type `!`. Where help adapts to the shell, it uses the same detection as the notices: bash, zsh and undetectable shells are shown `~`.
-* *No guard against mangled `!` (Decided, Ryan).* "If someone attempts to use the wrong syntax in zsh, they should just see bad output." Tools do not try to detect arguments that history expansion has mangled (`-cleanpython3 ...`), and help carries no extra warning about it: the user gets whatever the mangled arguments produce, usually an unknown-option usage error (CD-8). The library side is unchanged by this: all MUSTs above are met by the CLI framework library alone. An OPTIONAL shell companion can do more for interactive bash and zsh; see <<shell-companion>>.
-* *Fallback notice (MUST).* Ryan: when a fallback is used, it must be "abundantly obvious that the incompatible shells are incompatible and not oso certified". Whenever a conforming tool receives an option with the `~` fallback suffix, it MUST print a prominent notice on stderr, on every use. The notice does not change stdout or the exit code, and `-quiet` MUST NOT silence it. It MUST be visibly highlighted: a coloured `notice:` label when stderr is a terminal, plain text otherwise (CH-19). It MUST:
-** say that the fallback was used because the current shell expands `!` and is not OSO certified;
-** name the shell when it can be detected. `$BASH_VERSION` and `$ZSH_VERSION` are shell variables that a child process does not see, so detect it from the parent process instead (`/proc/$PPID/exe` or `ps -p $PPID -o comm=` on Unix, the parent process image on Windows), falling back to `$SHELL` (the login shell, which may not be the one running) and saying "your shell" when nothing is reliable;
-** link the OSO certification page (https://docs.opensh.org/open-shell-org/certification-about/);
-** ask the user to request OSO certification from the shell's maintainers, with a link to where that request goes when one is known;
-** give the fix: `set +H` in `~/.bashrc`, or `unsetopt BANG_HIST` in `~/.zshrc`.
-+
-Example (stderr; `notice:` coloured on a terminal):
-+
-[source,text]
-----
-notice: '-clean~~' used the fallback suffix '~' for '!'.
-  Your shell (zsh, from the parent process) expands '!' and is not OSO certified:
-  https://docs.opensh.org/open-shell-org/certification-about/
-  Please ask the zsh maintainers to seek OSO certification: https://www.zsh.org/mla/
-  Fix it now: add 'unsetopt BANG_HIST' to ~/.zshrc, then type -clean!!
-----
-+
-*Silencing: Decided (Ryan).* "I'd rather it complain every time to drive the point home." The notice MUST be printed on every invocation that uses the fallback suffix. There is no mute of any kind: no environment variable, no config setting, no once-per-session mode, and `-quiet` does not suppress it.
-* *Fallback used where `!` works (MUST).* Ryan: "If someone uses a compat syntax in a shell that supports !, we should complain there too". When a conforming tool receives the `~` fallback and the detected shell passes `!` through unchanged, it MUST print a different notice on stderr, on every use. There is no mute, `-quiet` does not suppress it, and stdout and the exit code are unchanged. The notice says the fallback is only for shells that are not OSO certified, that this shell supports `!`, and gives the canonical spelling. If the shell cannot be detected, the tool prints the not-certified notice instead.
-+
-Example (stderr; `notice:` coloured on a terminal):
-+
-[source,text]
-----
-notice: '-clean~~' used the fallback suffix '~', which is only for shells that are not OSO certified.
-  Your shell (fish, from the parent process) supports '!'.
-  use: install -clean!! ripgrep
-----
-* *What the library can detect (PROVISIONAL).* The CLI framework library decides which notice to print, on its own, with no help from the shell:
-** *Shell identity: detectable.* The parent process is the shell that ran the tool: `/proc/$PPID/exe` or `ps -p $PPID -o comm=` on Unix, the parent process image on Windows. When the parent is a launcher (`env`, `sudo`, `make`) rather than a shell, walk up the process tree; `$SHELL` names only the login shell and is a last resort.
-** *History-expansion state: not detectable.* A child process cannot see whether the parent bash or zsh has history expansion on, or whether it is interactive. `$BASH_VERSION`, `$ZSH_VERSION`, `set -o` and `setopt` state are not exported, and stdin being a terminal is only a heuristic (an interactive shell running a script still gives the script a terminal).
-** *So:* fish, PowerShell 7, Windows PowerShell 5.1 and cmd (delayed expansion off is the default; the library cannot see `/v:on` either) get the "supports `!`" notice. bash and zsh always get the not-certified notice, even when history expansion is in fact off or the run is non-interactive, because the library cannot tell. Unknown shells get the not-certified notice.
-** *OPEN (Ryan undecided): an environment hint.* The user's rc file could export a variable such as `OSO_SHELL_BANG=literal` (next to `set +H` / `unsetopt BANG_HIST`) or `OSO_SHELL_BANG=expands`, and the library would trust it for bash and zsh. Not adopted; without it, bash and zsh default to the not-certified notice.
+* *No `~` fallback (DECIDED 2026-12-05, Ryan; reverses 2026-10-26).* There is no official stand-in for `!`. The earlier rule that conforming tools MUST accept `~` with the same meaning as `!` (`-force~`, `-clean~~`), and that docs and help teach `~` on interactive bash and zsh, is reversed. Conforming tools MUST NOT treat a trailing `~` as intensity. A token such as `-clean~` or `-clean~~` is an unknown option (CD-8), and the error SHOULD point at the tool's compatibility/incompatibilities help page (xref:standard-cli-help.adoc#ch-28[CH-28]).
+On shells that mangle `!` (interactive bash and zsh with history expansion on, which is the default; cmd.exe with delayed expansion on), the `!` form is simply not available. Each tool's help MUST explain this on that compatibility page, rather than offering a second official spelling.
+* *Which spelling docs and help teach (amended 2026-12-05).* Documentation, instructions and tool help teach `!` as the official form, and teach that it is unavailable in interactive bash and zsh unless history expansion is off, and in cmd when delayed expansion is on. They do not teach `~`. Turning history expansion off (`set +H`, `unsetopt BANG_HIST`, above) is how a bash or zsh user becomes conforming and can type `!`.
+* *No guard against mangled `!` (Decided, Ryan).* "If someone attempts to use the wrong syntax in zsh, they should just see bad output." Tools do not try to detect arguments that history expansion has mangled (`-cleanpython3 ...`), and help carries no extra warning about it beyond the compatibility page (CH-28): the user gets whatever the mangled arguments produce, usually an unknown-option usage error (CD-8). Quoted `'-clean!!'` may reach the tool; that is a shell fact, not a taught official fallback.
+* *Shell companion.* An OPTIONAL companion for interactive bash and zsh may warn, before the line is accepted, that `!` will be mangled and may point at CH-28. It MUST NOT rewrite `!` to `~` (the earlier rewrite is withdrawn). See <<shell-companion>>.
 
 .Shell compatibility for the `!` suffix
 [cols="2,2,2,3"]
@@ -344,13 +312,13 @@ notice: '-clean~~' used the fallback suffix '~', which is only for shells that a
 |Shell |Status |Type this |Notes
 
 |bash, non-interactive (scripts, `bash -c`) |conforming as-is |`install -clean!! ripgrep` |history expansion is off
-|bash, interactive |not conforming until setup |`install -clean~~ ripgrep` |after `set +H` in `~/.bashrc`: `install -clean!! ripgrep`
+|bash, interactive |not conforming until setup |the `!` form is not available |after `set +H` in `~/.bashrc`: `install -clean!! ripgrep`. There is no `~` fallback
 |zsh, non-interactive |conforming as-is |`install -clean!! ripgrep` |
-|zsh, interactive |not conforming until setup |`install -clean~~ ripgrep` |after `unsetopt BANG_HIST` in `~/.zshrc`: `install -clean!! ripgrep`
+|zsh, interactive |not conforming until setup |the `!` form is not available |after `unsetopt BANG_HIST` in `~/.zshrc`: `install -clean!! ripgrep`. There is no `~` fallback
 |fish |conforming as-is |`install -clean!! ripgrep` |no history expansion
 |PowerShell 7 |conforming as-is |`install -clean!! ripgrep` |
 |Windows PowerShell 5.1 |conforming as-is |`install -clean!! ripgrep` |
-|cmd.exe |conforming as-is |`install -clean!! ripgrep` |with delayed expansion off (the default). With delayed expansion on (`cmd /v:on` or the registry setting), `!` is stripped (`-force!` arrives as `-force`); type `install -clean~~ ripgrep`
+|cmd.exe |conforming as-is |`install -clean!! ripgrep` |with delayed expansion off (the default). With delayed expansion on (`cmd /v:on` or the registry setting), `!` is stripped (`-force!` arrives as `-force`) and the `!` form is not available
 |===
 
 .Unquoted suffix safety (tested 2026-10-26; bash 5.2, zsh, fish, PowerShell 7.4.6 on Linux; Windows PowerShell 5.1 and cmd.exe on Windows 11)
@@ -373,6 +341,7 @@ notice: '-clean~~' used the fallback suffix '~', which is only for shells that a
 |===
 
 ok = the program received the exact literal argument. *expanded*: `-clean!!` became `-cleanpython3 a.py -force!` (the previous line). *stripped*: cmd removed `^` (its escape character), the program got `-x`. *error*: zsh and fish "no matches found" for `-x*`; PowerShell "Parameter -x: requires an argument". *split*: PowerShell passed `-x` and `.` as two arguments.
+The `-x~` row is kept as a measurement: `~` reached the program unchanged in every shell tested, including zsh with `extendedglob` (a trailing `~` is not a pattern) and bash/zsh tilde expansion (which only applies at the start of a word). That does **not** make `~` an official suffix. As of 2026-12-05 it is not a fallback and tools MUST NOT treat it as intensity.
 
 . A lone trailing `!` survives, but `!` followed by text (`-force!x`) gives "event not found".
 . With delayed expansion on, `!` is stripped.
@@ -384,25 +353,24 @@ ok = the program received the exact literal argument. *expanded*: `-clean!!` bec
 
 PowerShell's `@` (splatting) and `#` (comment) are special only at the start of a word, and `--%` (stop parsing) only as a whole word, so none of them affected a trailing suffix. Test harness: an argv-echo program (`python -c "import sys;print(sys.argv[1:])"`), invoked through each shell, with interactive bash and zsh fed the commands on stdin so history expansion was on.
 
-
 *Bare `--`:* whether the token `--` (exactly two dashes, nothing after) stays the end-of-options marker is a separate question. It does not conflict with reserving `--x` and `---x`, because it has no name after the dashes. It could conflict with a candidate that gives a bare repeated dash a meaning of its own (for example a bare `---` for "session scope from here on"); if one of those is chosen, the end-of-options marker has to be decided at the same time.
 
 [[shell-companion]]
 === Optional shell companion (PROVISIONAL)
 
-Ryan: "rewriting is useful, so is the other use-cases. build as much facility as you can into these companions for both".
+Ryan: "rewriting is useful, so is the other use-cases. build as much facility as you can into these companions for both". The `!`-to-`~` rewrite those words originally covered is withdrawn as of 2026-12-05; rewriting is no longer a facility this companion should offer for intensity.
 
-This section is OPTIONAL and separate from the library MUSTs above. Tools MUST NOT depend on a companion, and nothing in NS-15 or CLI Dispatch changes when one is installed. The baseline for shells is library-generated completions, `<tool> completions zsh|bash|fish|pwsh` (xref:ROOT:standard-cli-help.adoc#ch-26[CH-26], SHOULD). A shell companion is an optional enhancement for interactive bash and zsh, the two shells that are not OSO certified for `!`. It reads the tool's JSON help (xref:ROOT:standard-cli-help.adoc[CH-23] plus the PROVISIONAL xref:ROOT:standard-cli-help.adoc#ch-25[CH-25] additions) and caches it per tool and version.
+This section is OPTIONAL and separate from the library MUSTs above. Tools MUST NOT depend on a companion, and nothing in NS-15 or CLI Dispatch changes when one is installed. The baseline for shells is library-generated completions, `<tool> completions zsh|bash|fish|pwsh` (xref:ROOT:standard-cli-help.adoc#ch-26[CH-26], SHOULD). A shell companion is an optional enhancement for interactive bash and zsh, the two shells that are not OSO certified for `!`. As of 2026-12-05 it MUST NOT rewrite `!` to `~` (the `~` fallback is reversed; see <<intensity-suffix>>). It may warn that `!` will be mangled and point at xref:ROOT:standard-cli-help.adoc#ch-28[CH-28]. It reads the tool's JSON help (xref:ROOT:standard-cli-help.adoc[CH-23] plus the PROVISIONAL xref:ROOT:standard-cli-help.adoc#ch-25[CH-25] additions) and caches it per tool and version.
 
 [cols="1,2,2",options="header"]
 |===
 |Facility |zsh |bash
 
-|Rewrite a trailing `!` on NS-15 option words to `~` when you press Enter (`-force!` becomes `-force~`, `-x-v-z!` becomes `-x-v-z~`). Quoted text, comments and real history references (`!!`, `!$`) are never touched.
+||Warn, when the user presses Enter, that a trailing `!` on an NS-15 option word will be mangled by history expansion in this shell, and point at the compatibility page (xref:ROOT:standard-cli-help.adoc#ch-28[CH-28]). The companion MUST NOT rewrite `!` to `~`. Quoted text, comments and real history references (`!!`, `!$`) are never touched.
 |`accept-line` widget
 |`bind -x` with an Enter macro
 
-|Completion: commands, options at each depth (under the hierarchy candidate, a `--child` is offered only after its `-parent`), intensity levels shown as `~` where the shell expands `!`, enum and path operands
+||Completion: commands, options at each depth (under the hierarchy candidate, a `--child` is offered only after its `-parent`), intensity levels shown as `!` only where the shell passes `!` through (not as `~`), enum and path operands
 |`compdef`, with descriptions
 |`complete -F`
 
@@ -415,7 +383,7 @@ This section is OPTIONAL and separate from the library MUSTs above. Tools MUST N
 |On a key (Alt-h)
 |===
 
-* Because the companion rewrites `!` to `~`, the tool still receives `~` and still prints the not-certified notice on every use. The companion does not and cannot silence it; the shell is still not OSO certified.
+* The companion MUST NOT rewrite `!` to `~`. The prototype in `tools/shell-companions/` still contains that rewrite; removing it is pending. A warning that `!` will be mangled, pointing at CH-28, is the most the companion should do. There is no fallback notice on the tool, because tools no longer accept `~` as intensity.
 * zsh treats `!"` specially: it removes the `!` from `"-force!"` and leaves an unbalanced quote, so the shell waits at a `dquote>` prompt. This is zsh history expansion, not the companion; a companion leaves quoted text alone.
 * Home: a prototype exists, with pty tests in real bash 5.2 and zsh 5.9. Where it is published is pending Ryan's choice.
 

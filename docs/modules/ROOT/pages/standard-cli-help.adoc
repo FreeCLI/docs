@@ -220,6 +220,20 @@ Glued tokens such as `?i` do not match (they are not exactly `?` and do not star
 There is no `-lang` switch. The viewer keyword is still `interactive`.
 _Prohelp gap:_ accept glued mode keys on `?` as specified here; honour `-lang <code>` for the locale (CH-10); warn on `?:` forms for one release, mapping locale-bearing suffixes to `-lang` as above, and then remove that form; rename the viewer keyword to `interact`; treat `?de` and any other unrecognised key as a CH-16 error (with a `-lang` hint when the token looks like a language code).
 
+== Compatibility and incompatibilities
+
+[[ch-28]]
+CH-28:: **DECIDED (Ryan, 2026-12-05).** A conforming tool MUST ship a help page, or a clearly titled section of its help, that lists *compatibility and incompatibilities* of its command-line syntax with the shells a user may type it in.
+The page MUST say which official spellings are simply unavailable on a given shell, and why, rather than offering a second official spelling as a fallback.
+In particular:
++
+* The intensity suffix `!` (NS-15) is the official form. There is no `~` fallback (this reverses the 2026-10-26 decision that `~` was the official stand-in). Interactive bash and zsh expand `!` by default (history expansion). On those shells, unless the user has turned history expansion off (`set +H`, `unsetopt BANG_HIST`), the `!` form is not available. The same is true of cmd.exe when delayed expansion is on.
+* The help tokens `?`, `??` and glued keys such as `?i` (CH-3, CH-27) are glob characters in bash and zsh. On those shells the unquoted form is not available (it may expand to filenames, vanish under `nullglob`, or error under `nomatch` / `failglob`).
++
+The page SHOULD name the spellings that remain available on those shells (for help: `-help` and the other CH-1 forms, plus `-lang` where locale is needed).
+Quoted `'?'` or `'-clean!!'` may reach the tool; that is a shell fact, not a taught official fallback.
+Conforming tools MUST NOT accept `~` as an intensity stand-in. A token that looks like the retired fallback (`-clean~`, `-clean~~`) is an unknown option, and the error SHOULD point at this page.
+
 == Bare invocation
 
 CH-5:: A bare invocation (the tool name with no arguments) of a strict-style tool SHOULD print the top-level help overview, or a short usage line that names the exact help command, and perform no action (CD-5).
@@ -356,6 +370,7 @@ Each belongs in `openshellorg/prohelp` (or prohelp-cli where noted); until then 
 . *JSON help* (CH-23): `?json` / `-help -json` emitting the field set in CH-23. The historical `?:json` spelling is deprecated (<<ch-27>>). Honour `-lang` when JSON help is requested.
 . *Dispatch cross-check* (CH-8): a way to compare the help document's commands with a list the tool supplies (for example from prohelp-cli's planned arsd.cli bridge) and fail `prohelp check` on a mismatch.
 . *C-compatible API* (CH-13): already planned in prohelp, needed for non-D tools.
+. *Compatibility and incompatibilities page* (CH-28): ship a help page (or a clearly titled section) that lists official spellings that are simply unavailable on a given shell (at least unquoted `?` / `??` / glued keys in bash and zsh, and the `!` intensity suffix in interactive bash and zsh), and points at the remaining official spellings (`-help`, and `!` only where the shell passes it through). Do not teach `~` as a fallback.
 . *Glued help keys and `-lang`* (CH-27, CH-10): accept mode-only glued keys (`?i`, `?interact`, `?json`, `?text`); honour `-lang <code>` for locale; warn on `?:` forms for one release (mapping `?:de,i` to `?i -lang de` and `?:de` to `? -lang de`), then remove them; rename the viewer keyword from `interactive` to `interact`; treat `?de` and other unrecognised keys as a CH-16 error, with a `-lang` hint when the token looks like a language code.
 
 == Conformance checklist
@@ -373,6 +388,7 @@ Each belongs in `openshellorg/prohelp` (or prohelp-cli where noted); until then 
 * [ ] Help-system notices go to stderr and `PROHELP_QUIET=1` silences them (CH-20).
 * [ ] `<tool> ? *` dumps the help tree as text (CH-22); JSON help when available (CH-23, provisional).
 * [ ] Glued help keys (`?i`, `?interact`, `?json`, `?text`) are accepted; locale is `-lang <code>`; the colon form is not a supported spelling (CH-10, CH-27).
+* [ ] A compatibility/incompatibilities help page (or section) lists official spellings that are unavailable on a given shell, and does not teach `~` as a fallback (CH-28).
 * [ ] Every dispatch error names a working help command (CH-24).
 * [ ] JSON help carries option levels, operand types and children (CH-25, provisional).
 * [ ] `<tool> completions zsh|bash|fish|pwsh` prints a completion script (CH-26).
