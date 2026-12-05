@@ -156,7 +156,7 @@ An invocation accepts at most one mode or format key. A second such token (`-hel
 Conflicting or duplicate keys are the same error.
 The reason to keep this strict: `-help/i` opens a viewer, `-help/json` prints JSON on stdout, and `-help/text` prints boxed text; there is no defined product for combining them, and commas in a key existed only to mix in a locale, which now lives on `-lang`.
 
-**PROPOSED: `-lang` is a reserved global switch.**
+**PROPOSED: `-lang` is a reserved global switch.** (The full `-lang` specification, both readings, code forms and errors, is <<ch-29>>.)
 NS-15 does not currently have a reserved-*name* list for hyphen switches. What it reserves is *forms*: repeated dashes (`--x`, `---x`) are reserved and MUST NOT be given a meaning yet (xref:concept-command-namespace.adoc#reserved-repeated-dash[NS-15 repeated `-`]), and it splits sigils: `-` is contextual and may depend on position (NS-7), while `+` free flags mean the same everywhere and are order-independent (NS-7; xref:standard-grammar.adoc[SOS grammar]).
 This proposal adds `-lang` as a reserved global hyphen switch in that (today missing) name list: any tool MAY honour it as the language of its own output; help MUST honour it first (CH-10); a tool MUST NOT reuse `-lang` for any other purpose.
 The decided spelling is `-lang` with a space-separated value, not `+lang`. `+lang` would fit the existing NS-7 free-flag mechanism more neatly for "same meaning everywhere, order does not matter," but it would not match the decided example `git commit -help/i -lang de`.
@@ -228,10 +228,122 @@ This proposal drops `viewport`, `tui`, `txt` and `static` (same unknown-key erro
 | Not the supported full spelling. See the proposed deprecation of this alias, above.
 |===
 
+.CH-27 status at a glance
+[cols="1,3"]
+|===
+| Status | What
+
+| DECIDED (Ryan, 2026-12-05)
+| The spellings `help/i`, `help/interact`, `-help/i`, `-help/interact`, `-help/json`, `help/json`, `-help/text`, `help/text`; `/` as the separator; both positions (`git help/i commit`, `git commit -help/i`); they replace glued `?i` keys; the keyword `interact`; no `-h/i`; locale is the separate `-lang` switch (CH-29); the `?:` one-release deprecation.
+| PROPOSED (normative below so implementers can build and test it)
+| How a token is recognised (positions, topic path); unknown mode is a CH-16 error; no prefix matching; the closed registry and its ISO 639 guard; one mode per invocation; the one-release warning for leftover glued `?i`.
+| OPEN
+| Whether `interactive` stays a one-release alias; the name of the single-pane fallback key; whether `-lang` is global or help-only and a help-local `-help {lang: de}` override (CH-29).
+| LEANING (not final)
+| Abandon `?` as a help trigger. `?` is still documented (CH-3) and still not removed.
+|===
+
+.CH-27 grammar and positions (the rules above and below are normative; the grammar restates them)
+[source,abnf]
+----
+help-node-form   = "help" [ "/" mode ] *( SP topic-word )
+help-switch-form = *( command-word SP ) "-help" [ "/" mode ] *( SP topic-word )
+mode             = "i" / "interact" / "text" / "json"     ; closed registry, case-insensitive
+topic-word       = word                                    ; a path token, never a switch
+lang-switch      = "-lang" SP code                         ; CH-29, anywhere on the line
+----
+
+[cols="2,3,2"]
+|===
+| Line | Reading | Result
+
+| `git help/i commit`
+| node form: `help` is a declared node under `git` (CH-2); topic `commit`
+| interact viewer on `commit`
+
+| `git commit -help/i`
+| switch form on `commit` (CH-15)
+| the same
+
+| `git help/i`
+| node form, no topic
+| interact viewer on the top level
+
+| `help/i git commit`
+| shell-level help (decided 2026-10-26): `help` is the node, `git` and `commit` are values naming `git/commit`
+| the same
+
+| `git -help/i commit`
+| switch form, topic after the switch (PROPOSED)
+| interact viewer on `commit`
+
+| `git commit -lang de -help/i`
+| `-lang` may sit before or after the help token (PROPOSED, CH-29)
+| German interact viewer on `commit`
+
+| `git help/json commit`
+| node form, format key
+| JSON help for `commit` on stdout, exit `0`
+
+| `git help/i commit` with stdout not a terminal
+| CH-21
+| text help on stdout, exit `0`; the viewer does not start
+|===
+
+.CH-27 error cases (usage errors are CD-8 / CH-16: stderr, exit `2`)
+[cols="2,4,1"]
+|===
+| Input | stderr | Exit
+
+| `help/de`, `-help/de`
+| `error: unknown help mode 'de'`, then `  use: -help -lang de`, then `  modes: i, interact, text, json`, then `  see: <tool> help`
+| `2`
+
+| `help/inter`
+| `error: unknown help mode 'inter'`, then `  did you mean: interact`, then `  see: <tool> help`
+| `2`
+
+| `-help/i -help/json`, or `help/i` with `-help/json`
+| `error: more than one help mode ('i' and 'json')`, then `  use one of: i, interact, text, json`, then `  see: <tool> help`
+| `2`
+
+| `-help/i,json`
+| `error: unknown help mode 'i,json': a mode key has no commas`, then `  see: <tool> help`
+| `2`
+
+| `help/`, `-help/`
+| `error: empty help mode after '/'`, then `  modes: i, interact, text, json`
+| `2`
+
+| `-h/i`, `-h/interact`
+| `error: invalid option '-h/i': a one-letter option takes no '/key'`, then `  use: -help/i`
+| `2`
+
+| `git help/i nosuch`
+| CH-16: unknown help path `nosuch`, did-you-mean, no viewer starts
+| `2`
+
+| `?:i` in the deprecation release
+| help is served on stdout; stderr carries the two-line warning of the deprecation path above
+| `0`
+
+| `?:i` in the following release
+| rejected like any unknown mode (CH-16)
+| `2`
+
+| leftover glued `?i`
+| PROPOSED: for one release, warn `use: -help/i` and serve help (exit `0`); afterwards it is unknown input (CD-1)
+| `0`, then `2`
+
+| `help/interactive`
+| OPEN: either served with `warning: 'interactive' is deprecated` and `  use: -help/i`, exit `0`, or rejected like `help/inter` with `did you mean: interact`, exit `2`
+| `0` or `2`
+|===
 _Prohelp today:_ `intercept` matches an exact trigger (`?`, `help`, `--help`, `-h`, `--?`) or the same trigger followed by `:`, then splits the suffix on commas and treats an unrecognised part as a locale (with a silent fallback to `en`).
 Glued tokens such as `?i` do not match (they are not exactly `?` and do not start with `?:`).
 There is no `-lang` switch, and no `help/i` or `-help/i` recognition. The viewer keyword is still `interactive`.
 _Prohelp gap:_ accept `help/<key>` and `-help/<key>` as specified here (`i` / `interact`, `json`, `text`); honour `-lang <code>` for the locale (CH-10); warn on `?:` forms for one release, mapping locale-bearing suffixes to `-lang` and mode suffixes to the namespace form, and then remove that form; do not treat `-h/<key>` as a mode token; rename the viewer keyword to `interact`; treat `help/de` and any other unrecognised key as a CH-16 error (with a `-lang` hint when the token looks like a language code).
+
 == Compatibility and incompatibilities
 
 [[ch-28]]
@@ -242,11 +354,143 @@ In particular:
 * The intensity suffix `!` (NS-15) is the official form. There is no `~` fallback (this reverses the 2026-10-26 decision that `~` was the official stand-in). Interactive bash and zsh expand `!` by default (history expansion). On those shells, unless the user has turned history expansion off (`set +H`, `unsetopt BANG_HIST`), the `!` form is not available. The same is true of cmd.exe when delayed expansion is on.
 * The help tokens `?`, `??` and the replaced glued keys such as `?i` (CH-3) are glob characters in bash and zsh. On those shells the unquoted form is not available (it may expand to filenames, vanish under `nullglob`, or error under `nomatch` / `failglob`). The current supported mode form is `help/i` and `-help/i` (CH-27), which is not a glob. Ryan is leaning toward abandoning `?` as a trigger, which would shrink this bullet; `?` is not removed yet.
 * In Git Bash and MSYS2, do not document `-h/i` or any one-letter switch plus `/mode`: those arguments are rewritten before a native tool sees them (measured 2026-12-05: `-h/i` arrived as `-hI:/`). The decided forms `help/i` and `-help/i` arrived unchanged.
+* Dotted names are not used for nested options or help modes. In Windows PowerShell 5.1 and PowerShell 7.7 an unquoted `-video.codec x264` is split into `-video`, `.codec` and `x264` before a native program sees it (measured 2026-12-05, and reproduced by D Lang with `cmd /c echo`). The nested form is `/` (`-video/codec x264`, xref:concept-command-namespace.adoc#namespace-separator[NS-15]); a page or help text that shows a dotted spelling is wrong.
+* If the tool's help or docs show an open-shell native line with a data-flow arrow (an OPEN idea, schema-first seed D14), the page MUST say loudly that arrows are open-shell-only. In bash and zsh an unquoted `+a -> b+` or `+a => b+` is not a token: it is `-` or `=` plus a `>` redirection that silently creates or truncates the file `b` (measured 2026-12-05, bash 5.2.37; `+a <- b+` redirects stdin from a file named `-`). PowerShell passes `+->+` and `+=>+` through as ordinary arguments and rejects `+<-+` as a parse error. The legacy spelling is `|`. A tool MUST NOT show an arrow in a line meant for bash or zsh.
 +
 The page SHOULD name the spellings that remain available on those shells (for help: `-help`, `help/i`, `-help/i`, and the other CH-1 / CH-2 / CH-27 forms, plus `-lang` where locale is needed).
 Quoted `'?'` or `'-clean!!'` may reach the tool; that is a shell fact, not a taught official fallback.
 Conforming tools MUST NOT accept `~` as an intensity stand-in. A token that looks like the retired fallback (`-clean~`, `-clean~~`) is an unknown option, and the error SHOULD point at this page.
 
+.CH-28 required sections
+[cols="1,3"]
+|===
+| Section | Content (the page MUST contain all of them, in this order)
+
+| Verified on
+| The date and the exact shell versions the page was checked on (for example `bash 5.2.37`, `Windows PowerShell 5.1.26100`, `PowerShell 7.7.0`, `Git Bash MSYS 3.6.10`, `cmd`, `zsh`, `fish`, `open-shell`), and which rows were measured and which come from shell documentation.
+| Unavailable spellings
+| A table, one row per official spelling that a shell mangles: the spelling, the shell, what happens, and the official spelling that works there. No row offers a second official spelling for the same thing; the answer is "not available on this shell" or an already-official form.
+| Always works
+| The official spellings that every listed shell passes through unchanged (`-help`, `help/i`, `-help/i`, `-lang de`, and the tool's own).
+| Quoting facts
+| Optional. Facts such as "quoted `'?'` reaches the tool". It MUST NOT present quoting as the way to type an official form.
+| Legacy lowering
+| How the native form of records, lists and help modes appears on a legacy shell (`-video/codec x264`, repeated options, `help/i`), and that one-letter switches take no `/key`.
+| Arrows
+| Only when the tool documents open-shell native lines: the arrow warning of CH-28.
+|===
+
+The page SHOULD be a top-level help section named `compatibility`, so it is reachable as `<tool> help compatibility` and `<tool> -help compatibility` (section name PROPOSED). It is requested help: stdout, exit `0` (CH-17). A usage error about a mangled spelling (`-clean~`, `-h/i`, `help/de`) SHOULD end with `see: <tool> help compatibility`.
+
+.CH-28 baseline rows (every tool starts from these and re-checks them for its own spellings)
+[cols="2,2,3,2"]
+|===
+| Spelling | Shell | What happens | Official spelling that works
+
+| `?`, `??` (unquoted)
+| bash
+| Glob: becomes a one-character file name, stays literal when nothing matches, vanishes under `nullglob`. Measured 2026-12-05, bash 5.2.37 with files `a`, `ab`, `xi`: `git commit ?` became `git commit a`; `??` became `ab xi`.
+| `-help`, `help`, `help/i`, `-help/i`
+
+| `?`, `??`
+| zsh
+| Error `no matches found` by default (NOMATCH; from the zsh documentation, not re-run).
+| the same
+
+| `?`, `??`, `?i`
+| PowerShell 5.1, 7.7
+| Passed through intact (measured).
+| any
+
+| `-clean!`, `-clean!!`
+| interactive bash, zsh; cmd with delayed expansion
+| History or delayed expansion rewrites the word. Not available unless the user turned it off (`set +H`, `unsetopt BANG_HIST`).
+| the form is not available there; there is no `~` stand-in
+
+| `-video.codec`
+| PowerShell 5.1, 7.7
+| Split into `-video` and `.codec` (measured).
+| `-video/codec`
+
+| `-h/i`, `-v/codec`, `/i`
+| Git Bash, MSYS2
+| Rewritten before a native tool sees them (`-h/i` to `-hI:/`, `/i` to `I:/`; measured).
+| `-help/i`, `-video/codec` (two or more letters before `/`)
+
+| `+a -> b+`, `+a => b+`
+| bash, zsh
+| `>` redirection: silently creates or truncates `b` (measured).
+| open-shell only; not available in legacy shells
+|===
+
+== Output language (`-lang`)
+
+[[ch-29]]
+CH-29:: **DECIDED (Ryan, 2026-12-05): the switch.** The language a tool answers in is chosen with a separate `-lang <code>` switch, space-separated, following NS-15 (a hyphen switch takes its value as the next argument and MUST NOT use `=`). It is not a help mode key (CH-27), not the `?:` colon suffix and not a glued key. It is the *output* language; the language the user types command words in is a different setting, set by the `lang` command (xref:standard-shell-input-language.adoc[Input language]). Neither reads the other.
+
+[source,abnf]
+----
+lang-switch = "-lang" SP code
+code        = bcp47 / posix / hyphenless      ; defined once, in Input language IL-3
+----
+
+*Accepted code forms (DECIDED).* The same three spellings of one language tag as `lang` accepts, case-insensitively: BCP 47 (`de`, `en-US`, `zh-Hant`), POSIX style (`en_us`, `zh_hant`) and hyphenless (`enus`, `zhhant`, `es419`). The grammar, the deterministic hyphenless parse and the build-time collision checks are specified once, in xref:standard-shell-input-language.adoc#il-3[IL-3 and IL-4]; this page does not repeat them. A tool MUST normalize the code to BCP 47 before it looks up a locale. A `.codeset` or `@modifier` suffix (`en_US.UTF-8`) is not accepted.
+
+*Resolution order (PROPOSED, normative here).* A tool resolves the output language as follows and stops at the first hit:
+
+. `-lang <code>`, when present, looked up exactly (`de-AT`), then by language alone (`de`).
+. Otherwise the process locale (OS locale; `LC_ALL`, `LANG` and the platform's user language, as prohelp does today, CH-10).
+. Otherwise English.
+
+The input language of the shell is never consulted.
+
+.Scope: two readings (OPEN, written so both work)
+[cols="2,3,3"]
+|===
+| Reading | `-lang` on a help invocation | `-lang` on any other invocation
+
+| A: help-only
+| Honoured.
+| An unknown option: usage error, exit `2` (CD-8).
+
+| B: reserved global switch (the recommendation of the schema-first seed)
+| Honoured.
+| Accepted. Honoured if the tool localizes its output, otherwise accepted and ignored.
+|===
+
+Both readings agree on every help invocation, so a tool that implements help alone is conforming under either. Until Ryan decides, a tool SHOULD implement reading B outside help, and MUST NOT give `-lang` any other meaning. Whether the structured form `-help {lang: de}` may also set a help-local language is OPEN (schema-first seed, D10). `-lang` may appear before or after the help token (`git commit -lang de -help/i` is `git commit -help/i -lang de`; PROPOSED).
+
+.CH-29 error and fallback cases
+[cols="2,4,1"]
+|===
+| Input | stderr | Exit
+
+| `-lang` with no value
+| `error: option '-lang' needs a language code`, then `  see: <tool> help`
+| `2`
+
+| `-lang=de`
+| `error: invalid option '-lang=de': hyphen switches take a space-separated value`, then `  write: -lang de`
+| `2`
+
+| `-lang de -lang fr`
+| `error: option '-lang' given twice`
+| `2`
+
+| `-lang xx!`, `-lang en_US.UTF-8`
+| `error: invalid language code 'xx!'` (or `...'en_US.UTF-8': no codeset or modifier`), then `  write: en_us, en-US or enus`
+| `2`
+
+| `-lang tlh`, a well-formed code the tool has no help for
+| notice `notice: no 'tlh' help; showing English` (CH-20: stderr, suppressible); help is printed in English on stdout
+| `0`
+
+| `-lang de-AT` when only `de` exists
+| falls back to `de`, with the same kind of notice (PROPOSED)
+| `0`
+|===
+
+*Compatibility.* The switch is a hyphen option and is not mangled by any listed shell. Legacy shells keep today's process-locale detection when `-lang` is absent.
 == Bare invocation
 
 CH-5:: A bare invocation (the tool name with no arguments) of a strict-style tool SHOULD print the top-level help overview, or a short usage line that names the exact help command, and perform no action (CD-5).
@@ -277,7 +521,7 @@ CH-9:: A tool that declares a non-strict style MUST state it in its top-level he
 CH-10:: Help SHOULD be localized when the tool ships other languages, and MUST fall back to English when the requested locale is missing.
 The explicit override is `-lang <code>`, space-separated, following NS-15 (no `=` on hyphen switches), for example `git commit -help/i -lang de` or `git help/i commit -lang de` (<<ch-27>>).
 When `-lang` is absent, the tool SHOULD use the process locale (OS locale / `LANG` / `LC_ALL`, as prohelp does today).
-Whether `-lang` is help-only or a reserved global switch, and where it may appear on the line, is **PROPOSED** in <<ch-27>>.
+The switch, its accepted code forms, its errors and both readings of its scope (help-only or a reserved global switch) are specified in <<ch-29>>.
 +
 _Prohelp today:_ locale blocks in the document, OS locale detection, and fallback to `en`. Locale used to be a colon suffix (`?:de`) or, briefly proposed, a glued key (`?de`); both are replaced by `-lang`.
 _Prohelp gap:_ accept `-lang <code>` on a help invocation and resolve locale as: `-lang` if present, otherwise the process locale, otherwise English.
@@ -384,6 +628,7 @@ Each belongs in `openshellorg/prohelp` (or prohelp-cli where noted); until then 
 . *Dispatch cross-check* (CH-8): a way to compare the help document's commands with a list the tool supplies (for example from prohelp-cli's planned arsd.cli bridge) and fail `prohelp check` on a mismatch.
 . *C-compatible API* (CH-13): already planned in prohelp, needed for non-D tools.
 . *Compatibility and incompatibilities page* (CH-28): ship a help page (or a clearly titled section) that lists official spellings that are simply unavailable on a given shell (at least unquoted `?` / `??` / glued keys in bash and zsh, and the `!` intensity suffix in interactive bash and zsh), and points at the remaining official spellings (`-help`, and `!` only where the shell passes it through). Do not teach `~` as a fallback.
+. *`-lang` code forms and errors* (CH-29): accept BCP 47, POSIX-style (`en_us`) and hyphenless codes case-insensitively, normalize to BCP 47, reject `.codeset` / `@modifier`, fall back from `de-AT` to `de` to English with a stderr notice, and use the error table of CH-29. Both readings of the scope must pass the help cases.
 . *Namespace-form help modes and `-lang`* (CH-27, CH-10): accept `help/<key>` and `-help/<key>` (`i` / `interact`, `json`, `text`); do not treat `-h/<key>` as a mode; honour `-lang <code>` for locale; warn on `?:` forms for one release (mapping `?:de,i` to `-help/i -lang de` and `?:de` to `-help -lang de`), then remove them; rename the viewer keyword from `interactive` to `interact`; treat `help/de` and other unrecognised keys as a CH-16 error, with a `-lang` hint when the token looks like a language code.
 
 == Conformance checklist
@@ -401,7 +646,9 @@ Each belongs in `openshellorg/prohelp` (or prohelp-cli where noted); until then 
 * [ ] Help-system notices go to stderr and `PROHELP_QUIET=1` silences them (CH-20).
 * [ ] `<tool> ? *` dumps the help tree as text (CH-22); JSON help when available (CH-23, provisional).
 * [ ] Namespace-form help modes (`help/i`, `-help/i`, `help/interact`, `-help/json`, and the other CH-27 spellings) are accepted; locale is `-lang <code>`; the colon form and glued `?i` keys are not the supported spelling (CH-10, CH-27).
-* [ ] A compatibility/incompatibilities help page (or section) lists official spellings that are unavailable on a given shell, and does not teach `~` as a fallback (CH-28).
+* [ ] A compatibility/incompatibilities help page (or section named `compatibility`) has the required sections of CH-28 (verified-on, unavailable spellings, always-works, legacy lowering), covers glob `?`, history `!`, PowerShell dotted splitting, Git Bash one-letter `/` rewrites and, where shown, the bash arrow danger, and does not teach `~` as a fallback (CH-28).
+* [ ] `-lang <code>` accepts BCP 47, `en_us` and hyphenless codes; resolves `-lang`, then the OS locale, then English; rejects `-lang=de`, a missing or repeated value and a malformed code with exit `2`; falls back to English with a notice for an unsupported code (CH-29).
+* [ ] The CH-27 error cases of the error table (unknown mode, prefix, two modes, commas, empty key, `-h/i`) exit `2` with the stated messages.
 * [ ] Every dispatch error names a working help command (CH-24).
 * [ ] JSON help carries option levels, operand types and children (CH-25, provisional).
 * [ ] `<tool> completions zsh|bash|fish|pwsh` prints a completion script (CH-26).
@@ -413,5 +660,7 @@ Self-test cases are in xref:certification-cli-dispatch.adoc[CLI Dispatch conform
 * xref:standard-cli-dispatch.adoc[CLI Dispatch]
 * xref:standard-cli-output.adoc[CLI Output]
 * xref:standard-cli-styles.adoc[CLI Styles (draft)]
+* xref:standard-shell-input-language.adoc[Input language and the lang command]
+* xref:concept-command-namespace.adoc#namespace-separator[NS-15: the slash namespace separator]
 * xref:prohelp::index.adoc[Prohelp], xref:prohelp::authoring.adoc[Authoring schemas], xref:prohelp::intercept-api.adoc[Intercept API], xref:prohelp::global-help.adoc[Global help]
 * xref:prohelp-cli::index.adoc[prohelp-cli]

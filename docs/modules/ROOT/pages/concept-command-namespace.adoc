@@ -69,6 +69,8 @@ NS-15:: A conforming tool's own options MUST use a single dash (`-`), read by th
 . A lone `-` is an operand, not an option (stdin or stdout, as in `-f -`), and MUST stay legal.
 +
 `--long` is a deprecated legacy alias, scheduled for deletion in the next major revision of the standard; frameworks MUST warn about it at build time and at run time (<<legacy-double-dash>>). Repeated dashes (`--x`, `---x`) are reserved for a future meaning, which is OPEN (<<reserved-repeated-dash>>). Documentation and examples MUST use the single-dash form.
++
+*DECIDED 2026-12-05 (Ryan): in open-shell native syntax the `--` prefix is retired* (<<double-dash-retired>>). Native syntax has no `--long`, no `--x` / `---x` depth and no bare `--` end-of-options marker; the legacy-shell rules above are unchanged. The legacy form of records and nesting uses `/` as the separator (<<namespace-separator>>).
 
 === Grammar
 
@@ -80,7 +82,9 @@ token   = "-"                              ; operand (stdin/stdout), NS-15 item 
         | "-" letter                       ; short alias            -v
         | "-" letter 1*("-" letter)        ; explicit group         -x-v-z
         | "-" word *("-" part)             ; long option            -version, -dry-run, -xvz
-        | "--" ...                         ; deprecated legacy alias of "-"; repeated "-" reserved (see below)
+        | "--" ...                         ; legacy shells only: deprecated alias of "-"; retired in open-shell native (see below)
+        | "-" word 1*( "/" key )           ; legacy form of a record or nested option, -video/codec (see "Slash namespace separator")
+key     = word
 letter  = %x61-7A / DIGIT                  ; one character
 word    = 2*( %x61-7A / DIGIT )            ; two or more characters
 part    = 1*( %x61-7A / DIGIT )
@@ -195,10 +199,110 @@ Both are written the same way; what matters to the parser is the arity the names
 *Help paths (DECIDED 2026-10-26, Ryan).* Help is help-first. The primary mode is shell-level `help <path>` (prohelp), which serves help for every command from the help resources tools ship. Under shell-level help the path tokens are values naming a namespace path: in `help git commit`, `git` and `commit` are values. `<command> help` and `-help` are compatibility paths to the same resource.
 
 _Prohelp today:_ prohelp keeps its `<command> help` and `<command> ?` syntax for now (decided for now, may revisit). `help` as a node already meets CH-2, and shell-level `help <path>` is the primary mode; `?` and the lack of `-help` remain the OSO deviations.
+
+[#namespace-separator]
+=== Slash namespace separator (decided)
+
+*Status: DECIDED (Ryan, 2026-12-05).* `/` is the generic namespace separator for the legacy form of records and nesting ("works well for us"). It replaces dotted names. A nested option is written `-video/codec x264`, not `-video.codec x264`. The same separator joins node paths in the namespace (NS-1, `git/commit`) and the mode on the help node and switch (`help/i`, `-help/i`, xref:standard-cli-help.adoc#ch-27[CH-27]).
+
+*Why not dotted.* Measured 2026-12-05 on Windows PowerShell 5.1.26100 and PowerShell 7.7.0: an unquoted `-video.codec x264` reaches a native program as three arguments, `-video`, `.codec` and `x264`. D Lang reproduced it independently with `cmd /c echo -video.codec x264 -help.mode interact`, which printed `-video .codec x264 -help .mode interact` in both versions. `-video/codec x264` and `-video_codec` arrived unchanged; `-video,codec` is a PowerShell parse error. `/` is a literal character in bash, zsh, fish, cmd and PowerShell, and it matches the deep-link topic paths (`git/commit/options`).
+
+[source,abnf]
+----
+nested-switch = "-" word 1*( "/" key )     ; -video/codec, -video/filters/scale
+key           = word                       ; the NS-15 word rule: lower case, digits, hyphens between parts
+; the first segment decides group-versus-long-name exactly as in the NS-15 grammar
+; no empty segment, no leading or trailing "/", no "//"
+----
+
+*Rules.*
+
+. A conforming tool or parser MUST read `-video/codec x264` as the option whose namespace path is `video/codec` with the value `x264`. The path is resolved against the tool's declared options (NS-7) the way a node path is resolved in the command namespace (NS-1).
+. The first segment MUST be at least two letters. A tool MUST NOT declare a one-letter option, or a one-letter alias, that takes `/key` children (`-v/codec`, `-h/i`): on Git Bash and MSYS2 those arguments are rewritten before the tool sees them (below).
+. An empty segment (`-video//codec`, `-video/`) and an unknown key (`-video/codc`) are usage errors under CD-8: name the token, give a did-you-mean over the declared keys, point to help, stderr, exit `2`.
+. Only the switch token is split. A *value* is never read for `/`: `-output out/final.mkv` has the value `out/final.mkv`.
+. A tool MUST NOT accept the dotted spelling (`-video.codec`) as an alias; the dotted form is not part of the standard.
+
+*Lowering from native records and lists* (open-shell lowers its structured line to this flat argv before it starts a tool, so tools only ever parse flat argv; the schema-first seed has the full table):
+
+[cols="2,2,2"]
+|===
+| Native (open-shell) | Lowered argv | Status
+
+| record `-video {codec: x264, crf: 20}`
+| `-video/codec x264 -video/crf 20`
+| DECIDED (one option per leaf, `/` joins the path)
+
+| nested record `-video {filters: {scale: 1.5}}`
+| `-video/filters/scale 1.5`
+| DECIDED
+
+| list `-tag [a, b]`
+| `-tag a -tag b` (the option repeated)
+| DECIDED
+
+| list inside a record `-video {tags: [a, b]}`
+| `-video/tags a -video/tags b`
+| PROPOSED (follows from the two rows above)
+
+| boolean field `-video {deinterlace: true}`
+| `-video/deinterlace` when the field has arity 0, `-video/deinterlace true` when it is declared arity 1; a `false` on an arity-0 field is omitted
+| PROPOSED
+
+| quoted hyphen-leading value `-title "-final.mkv"`
+| `-title : -final.mkv` (the `:` escape; `./-final.mkv` for a path-typed option)
+| DECIDED (2026-11-29)
+
+| structured help `-help {mode: interact, lang: de}`
+| `-help/i -lang de`
+| PROPOSED (the mode registry of CH-27 supplies the short spelling)
+|===
+
+Leaves are emitted in the order they are written in the record. **PROPOSED.** An empty record emits nothing. A tool never receives a record, only the flat argv; whether the shell also offers a structured channel is OPEN (schema-first seed, D7).
+
+*MSYS and Git Bash: long forms only.* When a native Windows program is started from Git Bash or MSYS2, an argument that looks like a Unix path is converted before the program runs (https://www.msys2.org/docs/filesystem-paths/[MSYS2 filesystem paths], "Automatic Unix to Windows Path Conversion", process arguments; the rules live in `find_path_start_and_type` of git-for-windows `msys2_path_conv.cc`). Measured 2026-12-05 on Git Bash (MSYS 3.6.10) and MSYS2 bash (3.6.3), conversion on, with a native argument printer:
+
+[cols="2,3,3"]
+|===
+| Typed | Arrives | Verdict
+
+| `-video/codec`, `-video/filters/scale`, `help/i`, `help/interact`, `-help/i`, `-help/interact`
+| unchanged
+| safe: two or more letters before the `/`
+
+| `-h/i`
+| `-hI:/`
+| rewritten: one letter then `/`
+
+| `-h/interact`, `-v/codec`
+| `-hC:/Program Files/Git/interact` (Git Bash), `-hC:/msys64/interact` (MSYS2); `-vC:/Program Files/Git/codec`
+| rewritten
+
+| `/i`
+| `I:/`
+| rewritten: a single letter after a leading `/` is a drive
+|===
+
+So documentation, help and completions MUST show only the long forms (two letters or more before `/`), and a tool MUST NOT define one-letter options with `/key` children. Users can switch the conversion off (`MSYS2_ARG_CONV_EXCL`, or `MSYS_NO_PATHCONV` set to any value in Git for Windows), but the standard MUST NOT depend on that. Values that are themselves Unix-looking paths (`-output /tmp/x`) are converted by the same rule regardless of this separator; that is a shell fact for each tool's xref:standard-cli-help.adoc#ch-28[CH-28] page.
+
+*Visual overlap.* Many cmd.exe and Win32 tools use a leading `/` as their switch sigil (`/i`, `/s`). `help/i` and `-help/i` do not start with `/`, so they are not Windows switches, but a reader can mistake them for one.
+
+[#leading-slash]
+*A leading `/` is reserved for paths (DECIDED, Ryan, 2026-12-05).* A token that starts with `/` is a path (or, for a legacy tool, one of its own Windows-style switches). A conforming shell or parser MUST NOT give such a token any other meaning: no built-in command, no language switch, no mode. Real paths win. The earlier idea of a `/en` input-language built-in was considered and dropped for this reason (xref:standard-shell-input-language.adoc#il-not-adopted[Input language, Not adopted]). The infix `/` of this section and a leading `/` are different positions and do not interact: `-video/codec` is a switch with a namespace path; `/video/codec` is a path.
+
+[#double-dash-retired]
+=== The `--` prefix is retired in open-shell native syntax (decided)
+
+*Status: DECIDED (Ryan, 2026-12-05).* In open-shell's native (`oso`) syntax there are no `--` tokens: no GNU-style `--long`, no `--x` / `---x` repeated-dash depth or intensity, and no bare `--` end-of-options marker. Scope comes from the schema and from where a token sits, not from how many dashes it has; hyphen-leading values are quoted (`-output "-final.mkv"`, DECIDED 2026-11-29).
+
+* *Legacy shells are unchanged.* On the legacy path `--long` stays a deprecated alias with the warnings of <<legacy-double-dash>> until its removal date, and a bare `--` may still end options there. Tool libraries keep accepting it with a warning; positional hyphen-leading values still fall back to `:` or `./`.
+* *Effect on the candidates below.* Candidate A (intensity by repeated dashes) and Candidate B (hierarchy by dash depth) both need repeated dashes, so neither applies to native syntax. Candidate B's job is done by records and the `/` form above; intensity stays the suffix `!` (<<intensity-suffix>>). Whether the legacy text of Candidate B is formally withdrawn, or kept until a prototype of records exists, is OPEN (schema-first seed, D19).
+* *Considered and rejected, not decided:* modifier tokens spelled `--1` to `--9`, `--low`, `--med`, `--high` and `--0`. They depend on the retired prefix and are not adopted.
+* *PROPOSED (D Lang), not confirmed:* an intensity *level* is the switch's own value (`-clean 2`, `-clean high`, `-verbose 0`, with a shared level type of 0 to 9 plus `low` / `med` / `high`, 0 meaning off). It would make the value optional for `level`-typed switches only, which amends the fixed-arity proposal for those switches.
 [#legacy-double-dash]
 === `--long` is a deprecated legacy alias (decided)
 
-*Status: Decided.* `--long` (GNU style) is a *deprecated legacy alias* of `-long`, scheduled for deletion in the next major revision of the standard. Repeated dashes (`--`, `---`) are reserved for a future meaning (<<reserved-repeated-dash>>), so the alias cannot stay.
+*Status: Decided (legacy path).* In open-shell native syntax the `--` prefix is retired altogether (<<double-dash-retired>>); this section is the rule for legacy shells and tool libraries. `--long` (GNU style) is a *deprecated legacy alias* of `-long`, scheduled for deletion in the next major revision of the standard. Repeated dashes (`--`, `---`) are reserved for a future meaning (<<reserved-repeated-dash>>), so the alias cannot stay.
 
 * Until that revision a tool MAY accept `--long` as an alias of `-long`. Documentation, help and examples MUST NOT show it.
 * A conforming CLI framework or library (for example prohelp, or wrappers around arsd.cli) MUST warn at compile or build time when a tool declares a `--` spelling, naming the single-dash replacement.
@@ -214,7 +318,7 @@ warning: '--help' is deprecated and scheduled for deletion in the next major rev
 [#reserved-repeated-dash]
 === Repeated `-` is reserved (OPEN)
 
-*Status: OPEN, for Ryan to decide.* What `--x` and `---x` will mean is not decided; until then they are reserved, and new tools MUST NOT give them a meaning of their own.
+*Status: OPEN for legacy shells; retired in open-shell native syntax (DECIDED 2026-12-05, <<double-dash-retired>>).* What `--x` and `---x` will mean on the legacy path is not decided; until then they are reserved, and new tools MUST NOT give them a meaning of their own. The candidates below were written before the retirement and both need repeated dashes, so they do not apply to native syntax.
 
 `+` and its repetitions belong to free, non-contextual flags (NS-7). `-` belongs to contextual options, whose meaning depends on the verb and whose position matters (`install -npm <pkgname>`). So whatever repeated `-` comes to mean applies to contextual options only, and does not overlap with `+` levels. Two candidates are open, plus leaving it reserved.
 
@@ -366,11 +470,11 @@ This section is OPTIONAL and separate from the library MUSTs above. Tools MUST N
 |===
 |Facility |zsh |bash
 
-||Warn, when the user presses Enter, that a trailing `!` on an NS-15 option word will be mangled by history expansion in this shell, and point at the compatibility page (xref:ROOT:standard-cli-help.adoc#ch-28[CH-28]). The companion MUST NOT rewrite `!` to `~`. Quoted text, comments and real history references (`!!`, `!$`) are never touched.
+|Warn, when the user presses Enter, that a trailing `!` on an NS-15 option word will be mangled by history expansion in this shell, and point at the compatibility page (xref:ROOT:standard-cli-help.adoc#ch-28[CH-28]). The companion MUST NOT rewrite `!` to `~`. Quoted text, comments and real history references (`!!`, `!$`) are never touched.
 |`accept-line` widget
 |`bind -x` with an Enter macro
 
-||Completion: commands, options at each depth (under the hierarchy candidate, a `--child` is offered only after its `-parent`), intensity levels shown as `!` only where the shell passes `!` through (not as `~`), enum and path operands
+|Completion: commands, options at each depth (under the hierarchy candidate, a `--child` is offered only after its `-parent`), intensity levels shown as `!` only where the shell passes `!` through (not as `~`), enum and path operands
 |`compdef`, with descriptions
 |`complete -F`
 
