@@ -21,6 +21,6 @@
     "@antora-supplemental/facto-stack": "github:antora-supplemental/facto-stack#v0.4.2",
     "@antora/cli": "^3.1.14",
     "@antora/site-generator": "^3.1.14",
-    "@dev-centr/themed-svg": "0.2.3"
+    "@devcentr/themed-svg": "0.2.3"
   }
 }

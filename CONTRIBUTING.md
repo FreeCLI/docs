@@ -4,7 +4,7 @@
 
 This repository builds https://docs.opensh.org with Antora and the [facto-stack](https://github.com/antora-supplemental/facto-stack) compose. GitHub Actions runs:
 
-- **Themed SVG runtime sync** — `pnpm diagrams:check` (vendored `@dev-centr/themed-svg` browser bundle)
+- **Themed SVG runtime sync** — `pnpm diagrams:check` (vendored `@devcentr/themed-svg` browser bundle)
 - **Static dark-mode text audit** — reads committed adaptive SVGs from upstream repos (no browser)
 - **Verifier unit tests** — `pnpm test:dark-text`
 - **Antora site generation** — includes `verify-themed-svg-dark-mode` warnings on catalog SVGs

@@ -21,7 +21,7 @@ importers:
       '@antora/site-generator':
         specifier: ^3.1.14
         version: 3.1.15
-      '@dev-centr/themed-svg':
+      '@devcentr/themed-svg':
         specifier: 0.2.3
         version: 0.2.3
 
@@ -121,8 +121,8 @@ packages:
     engines: {node: '>=18'}
     hasBin: true
 
-  '@antora-supplemental/diagram-engines-shared@https://codeload.github.com/antora-supplemental/antora-diagram-engines/tar.gz/09c718be3ef938609a4c619d333e3bc7429d0d99#path:packages/shared':
-    resolution: {path: packages/shared, tarball: https://codeload.github.com/antora-supplemental/antora-diagram-engines/tar.gz/09c718be3ef938609a4c619d333e3bc7429d0d99}
+  '@antora-supplemental/diagram-engines-shared@https://codeload.github.com/antora-supplemental/antora-diagram-engines/tar.gz/8e9eec9d367e7ce9763d71ba969b05d414a26c3a#path:packages/shared':
+    resolution: {path: packages/shared, tarball: https://codeload.github.com/antora-supplemental/antora-diagram-engines/tar.gz/8e9eec9d367e7ce9763d71ba969b05d414a26c3a}
     version: 0.1.0
     engines: {node: '>=18'}
 
@@ -559,8 +559,8 @@ packages:
   '@deno/shim-deno@0.19.2':
     resolution: {integrity: sha512-q3VTHl44ad8T2Tw2SpeAvghdGOjlnLPDNO2cpOxwMrBE/PVas6geWpbpIgrM+czOCH0yejp0yi8OaTuB+NU40Q==}
 
-  '@dev-centr/themed-svg@0.2.3':
-    resolution: {integrity: sha512-mEd90oVCPTj3Bj8wSQ9gKgJdHiM6JDbGYlVyM5sm0RZJYkwStDk8bM0RQ/fq0P4263nN96qHxlk0zPYrMs0E3Q==}
+  '@devcentr/themed-svg@0.2.3':
+    resolution: {integrity: sha512-Iw4Uh90Vv4Ro8iJTF5b6mGa7ttK5L0yHWMZSDew9qQ3+lhR29xU85wsTbEjHAAvHQxMqyHtTw7BSbB8o2H30lg==}
     engines: {node: '>=20'}
     hasBin: true
 
@@ -3558,11 +3558,11 @@ snapshots:
     dependencies:
       js-yaml: 4.1.1
 
-  '@antora-supplemental/diagram-engines-shared@https://codeload.github.com/antora-supplemental/antora-diagram-engines/tar.gz/09c718be3ef938609a4c619d333e3bc7429d0d99#path:packages/shared': {}
+  '@antora-supplemental/diagram-engines-shared@https://codeload.github.com/antora-supplemental/antora-diagram-engines/tar.gz/8e9eec9d367e7ce9763d71ba969b05d414a26c3a#path:packages/shared': {}
 
   '@antora-supplemental/diagram-lightbox@https://codeload.github.com/antora-supplemental/antora-diagram-engines/tar.gz/ada000d1e93ca9c25559fffd0116a12558e1f1b8#path:packages/diagram-lightbox(@antora/site-generator@3.1.15)':
     dependencies:
-      '@antora-supplemental/diagram-engines-shared': https://codeload.github.com/antora-supplemental/antora-diagram-engines/tar.gz/09c718be3ef938609a4c619d333e3bc7429d0d99#path:packages/shared
+      '@antora-supplemental/diagram-engines-shared': https://codeload.github.com/antora-supplemental/antora-diagram-engines/tar.gz/8e9eec9d367e7ce9763d71ba969b05d414a26c3a#path:packages/shared
     optionalDependencies:
       '@antora/site-generator': 3.1.15
 
@@ -3640,7 +3640,7 @@ snapshots:
 
   '@antora-supplemental/mermaid-client@https://codeload.github.com/antora-supplemental/antora-diagram-engines/tar.gz/ada000d1e93ca9c25559fffd0116a12558e1f1b8#path:packages/mermaid-client(@antora/site-generator@3.1.15)':
     dependencies:
-      '@antora-supplemental/diagram-engines-shared': https://codeload.github.com/antora-supplemental/antora-diagram-engines/tar.gz/09c718be3ef938609a4c619d333e3bc7429d0d99#path:packages/shared
+      '@antora-supplemental/diagram-engines-shared': https://codeload.github.com/antora-supplemental/antora-diagram-engines/tar.gz/8e9eec9d367e7ce9763d71ba969b05d414a26c3a#path:packages/shared
     optionalDependencies:
       '@antora/site-generator': 3.1.15
 
@@ -4133,7 +4133,7 @@ snapshots:
       '@deno/shim-deno-test': 0.5.0
       which: 4.0.0
 
-  '@dev-centr/themed-svg@0.2.3':
+  '@devcentr/themed-svg@0.2.3':
     dependencies:
       '@xmldom/xmldom': 0.8.15
       color-name: 2.1.1
