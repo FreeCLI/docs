@@ -9,3 +9,8 @@ site/
 *.log
 .DS_Store
 Thumbs.db
+
+# The changelog lives only in the Antora changelog module (docs/modules/changelog), never at the repo root.
+/CHANGELOG.adoc
+/CHANGELOG.md
+/changelog.adoc
