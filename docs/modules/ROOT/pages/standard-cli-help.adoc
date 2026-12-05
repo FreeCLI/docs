@@ -84,7 +84,7 @@ Glued keys on `?` (`?i`, `?json`, and so on) are also not the supported spelling
 **Deprecation path (DECIDED for `?:`, 2026-12-05; replacements amended the same day).** For one release, prohelp MUST still accept the colon form and MUST print a warning on stderr (CH-20) that names the deprecated token and the namespace-form (and `-lang`, when a locale was in the suffix) replacement, then continue to serve help.
 Examples: `?:i` warns `warning: '?:i' is deprecated and will be removed in the next release` / `use: -help/i` (or `help/i`); `?:de` warns `use: -help -lang de`; `?:de,i` warns `use: -help/i -lang de`; `?:json` warns `use: -help/json`.
 The following release MUST reject the colon form entirely (a CH-16 usage error, not a silent treat-as-`?`).
-Whether glued keys (`?i`, `?json`) get the same one-release warning (`use: -help/i`) is **PROPOSED**.
+Glued keys (`?i`, `?json`) get the same warning for one release (`warning: '?i' is deprecated and will be removed in the next release`, then `use: -help/i`), and the following release rejects them as unknown input (CD-1, exit `2`). This is **PROPOSED** as a rule; prohelp v0.3.1 already does it, and its glued-key warning is provisional.
 Exact triggers (`?`, `help`, `-help`, `-h`, `--help`, `--?`) are unchanged by the colon path.
 +
 **Keywords (DECIDED, Ryan, 2026-12-05).** The opt-in viewer mode is spelled `i` (short), `interact` and `interactive` (long forms): `help/i`, `help/interact`, `help/interactive`, `-help/i`, `-help/interact` and `-help/interactive`. All three are accepted, mean the same thing and print no warning; `interactive` is neither an error nor a deprecated alias. Docs and help SHOULD teach `i` and `interact`.
@@ -242,7 +242,7 @@ prohelp's `intercept` today accepts `interactive` (and also `viewport` and `tui`
 | DECIDED (Ryan, 2026-12-05)
 | The spellings `help/i`, `help/interact`, `help/interactive`, `help/pane`, `-help/i`, `-help/interact`, `-help/interactive`, `-help/pane`, `-help/json`, `help/json`, `-help/text`, `help/text`; `/` as the separator; both positions (`git help/i commit`, `git commit -help/i`); they replace glued `?i` keys; the keywords `i`, `interact` and `interactive` (all accepted, no warning); the single-pane mode `pane`; no `-h/i`; locale is the separate `-lang` switch (CH-29); the `?:` one-release deprecation.
 | PROPOSED (normative below so implementers can build and test it)
-| How a token is recognised (positions, topic path); unknown mode is a CH-16 error; no prefix matching; the closed registry and its ISO 639 guard; one mode per invocation; the one-release warning for leftover glued `?i`.
+| How a token is recognised (positions, topic path); unknown mode is a CH-16 error; no prefix matching; the closed registry and its ISO 639 guard; one mode per invocation; the one-release warning for leftover glued `?i` (prohelp v0.3.1 implements it provisionally), after which the next release rejects it.
 | OPEN
 | Whether `-lang` is global or help-only and a help-local `-help {lang: de}` override (CH-29).
 | LEANING (not final)
@@ -338,7 +338,7 @@ lang-switch      = "-lang" SP code                         ; CH-29, anywhere on 
 | `2`
 
 | leftover glued `?i`
-| PROPOSED: for one release, warn `use: -help/i` and serve help (exit `0`); afterwards it is unknown input (CD-1)
+| For one release (prohelp v0.3.1 does this today, provisionally): warn `use: -help/i` and serve help (exit `0`). The next release rejects it as unknown input (CD-1)
 | `0`, then `2`
 
 | `help/interactive`
@@ -349,10 +349,8 @@ lang-switch      = "-lang" SP code                         ; CH-29, anywhere on 
 | `error: only one help mode is allowed (got 'i' and 'pane')` (CH-16)
 | `2`
 |===
-_Prohelp today:_ `intercept` matches an exact trigger (`?`, `help`, `--help`, `-h`, `--?`) or the same trigger followed by `:`, then splits the suffix on commas and treats an unrecognised part as a locale (with a silent fallback to `en`).
-Glued tokens such as `?i` do not match (they are not exactly `?` and do not start with `?:`).
-There is no `-lang` switch, and no `help/i` or `-help/i` recognition. The viewer keyword is `interactive` (kept, DECIDED); `i`, `interact` and `pane` are not recognised yet.
-_Prohelp gap:_ accept `help/<key>` and `-help/<key>` as specified here (`i` / `interact` / `interactive`, `pane`, `json`, `text`); honour `-lang <code>` for the locale (CH-10); warn on `?:` forms for one release, mapping locale-bearing suffixes to `-lang` and mode suffixes to the namespace form, and then remove that form; do not treat `-h/<key>` as a mode token; add `interact` and `i` beside the existing `interactive` (all three accepted, no warning); treat `help/de` and any other unrecognised key as a CH-16 error (with a `-lang` hint when the token looks like a language code).
+_Prohelp today:_ as of link:https://github.com/openshellorg/prohelp/releases/tag/v0.3.1[prohelp v0.3.1] (2026-12-05; from its release notes and source), `interceptHelp` recognises `help/<key>` and `-help/<key>` for `i`, `interact`, `interactive`, `pane`, `text` and `json`, and it exits `2` for an unknown help mode, two help modes, an empty mode, `-h/i`, a bad or repeated `-lang` and an unknown topic. `-lang` takes BCP 47, POSIX-style and hyphenless codes, and rejects a codeset or modifier. `-help/json` and `help/json` print the command tree as JSON; the option level detail of CH-25 is not in that JSON yet. A level switch takes its value only if the token is in the declared set (`0` to `9`, `low`, `med`, `high`), so `medium` is an operand. The older `intercept` still compiles and returns true for both outcomes, so older callers keep working. `?:` forms and glued `?i` keys still warn and are served for this release.
+_Prohelp gap:_ the next release removes the `?:` form and rejects glued `?i` keys; the CH-25 level detail for JSON help; and the open points in this section that Ryan has not decided (CH-29 scope, `?` as a trigger).
 
 == Compatibility and incompatibilities
 

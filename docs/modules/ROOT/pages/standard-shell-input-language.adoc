@@ -6,6 +6,8 @@
 :page-orig-author-github: AMDphreak
 :page-last-author: Grok Bot on behalf of Ryan Johnson
 :page-last-author-github: AMDphreak
+:os-release: https://github.com/openshellorg/open-shell/releases/tag/v0.2.0
+:os-tag: https://github.com/openshellorg/open-shell/blob/v0.2.0
 
 A command word such as `help` does not travel to other languages.
 This page specifies how a shell lets one user type its command words in their own language, how the user switches that language, and how the switch is shown.
@@ -177,7 +179,7 @@ preamble-lang = %x1F310 SP code        ; 🌐 en-US
 * The indicator MUST NOT be written `L=en`, `LANG=en`, or in any other `NAME=value` form, because it reads as a bash variable assignment.
 * The indicator MUST appear on every prompt, including the first, and MUST reflect a change immediately after `lang` runs.
 +
-A terminal that cannot draw U+1F310 needs an ASCII indicator. Whether the shell detects that, and what the ASCII form is (`[en-US]` is a candidate), is **OPEN**.
+A terminal that cannot draw U+1F310 needs an ASCII indicator. Whether the shell detects that, and what the plain-text form is, is **OPEN**. open-shell v0.2.0 prints `[code]` (for example `[en-US]`) there; whether `[code]` stays the plain-text globe fallback is **OPEN**.
 
 == Clicking the indicator (OSC 8)
 
@@ -303,12 +305,19 @@ the 2026-12-05 check against the official ISO 639-3 code set (SIL, tables dated 
 and Git Bash and MSYS2 rewrite a leading-`/` argument before a native program sees it (`/i` arrives as `I:/`; `/en` arrives as `C:/Program Files/Git/en` or `C:/msys64/en`).
 The rule that replaced it is in xref:concept-command-namespace.adoc#namespace-separator[NS-15, the slash namespace separator]: a token that starts with `/` is a path, always.
 
+== Implementation status (2026-12-05)
+
+* link:{os-release}[open-shell v0.2.0]: help for the shell and for `lang` now comes from prohelp 0.3.1; `-h` and `--help` still open help. The input-language command follows this page: the globe and code, a numbered list, and `oso-lang` links where the terminal can draw the globe (the release notes).
+* link:https://github.com/openshellorg/prohelp/releases/tag/v0.3.1[prohelp v0.3.1]: aligns prohelp with xref:standard-cli-help.adoc#ch-27[CH-27], xref:standard-cli-help.adoc#ch-28[CH-28] and xref:standard-cli-help.adoc#ch-29[CH-29].
+* link:https://github.com/dlang-supplemental/langcodes/releases/tag/v0.1.1[langcodes v0.1.1] (new): BCP 47 language tags, normalization and hyphenless collision checks for D (IL-3, IL-4).
+* link:https://github.com/openshellorg/command-namespace/commit/f5202f5782605d3db1eedc5b310a95a7068b33f6[command-namespace `main` at `f5202f5`]: the CI macOS job runs on `macos-latest` (GitHub no longer accepts the `macos-14` label).
 == Open questions
 
 * The exact region and subregion list and each language's membership (IL-6).
-* How a click is routed back to the shell in terminals that hand OSC 8 targets to the OS (IL-8).
-* The ASCII form of the indicator, and how the shell detects a terminal without the globe (IL-7).
-* Whether `lang <code>` persists beyond the session (IL-12).
+* Where `tr-TR` goes in the region list, and what to do with the big Other group (IL-6). Raised by the open-shell v0.2.0 implementation.
+* How a click is routed back to the shell in terminals that hand OSC 8 targets to the OS (IL-8). open-shell v0.2.0 emits `oso-lang` links where the terminal can draw the globe; how an OSC 8 click returns to the shell is still open.
+* The plain-text form of the indicator, and how the shell detects a terminal without the globe (IL-7). Whether `[code]`, which open-shell v0.2.0 prints, stays the plain-text globe fallback.
+* Whether `lang <code>` persists beyond the session (IL-12), and in particular whether it persists to the user config.
 * Which tokens are localizable (IL-13).
 * Whether a click-run `lang` is added to history, and what the restored buffer does with words of the previous language (IL-10).
 * Whether a user alias `l` may shadow the declared alias `L`. Windows is case-insensitive, so a user `l` collides with `L` there, and Linux often aliases `l` (commonly to `ls`). Proposed: the user alias wins and the shell says so once.
@@ -332,10 +341,72 @@ The rule that replaced it is in xref:concept-command-namespace.adoc#namespace-se
 * [ ] Errors use the table above and exit `2` or `1` as stated.
 
 [[il-icon]]
-== Shell icon (TODO)
+== Shell icon
 
-TODO: Ryan wants the shell to have an icon. D Lang is building and releasing the shell code, and the icon is to be documented here (or on the shell's branding and install pages, once those exist) when it exists. Nothing about it is specified yet: no file, name, shape or colours. Do not add a placeholder image.
+*Status: shipped* in link:{os-release}[open-shell v0.2.0] (released 2026-12-05). Every file below is in the open-shell repository, and the links point at the `v0.2.0` tag so they do not move when `main` changes. The v0.1.0 tag has no release assets and v0.1.1 is superseded, which is why this page links v0.2.0. The names and file names here are the shell's current ones; a rename is under discussion and nothing is decided, so this page describes the shipped state as it is. Every path below was checked against the tag on 2026-12-05.
 
+The drawing is a rounded dark tile (a vertical gradient from `#12233A` to `#0B1526`) carrying two nested crescents (a cyan gradient from `#00D2FF` to `#009DD8`, and a darker teal, `#0486A8`), a light chevron prompt (`#F4F7FB` to `#DCE5F0`) and a red block cursor (`#FF3131`).
+
+.Icon assets in open-shell v0.2.0
+[cols="2,3,5"]
+|===
+|Asset |File at the tag |What it is for
+
+|Master drawing
+|link:{os-tag}/assets/open-shell.svg[`assets/open-shell.svg`]
+|The full-colour mark on its tile, 256 by 256. The source for the raster files.
+
+|Mark
+|link:{os-tag}/assets/icons/open-shell-mark.svg[`assets/icons/open-shell-mark.svg`]
+|The same drawing as the master (the two files are identical at this tag), kept with the other isolated drawings.
+
+|Glyph
+|link:{os-tag}/assets/icons/open-shell-glyph.svg[`assets/icons/open-shell-glyph.svg`]
+|The crescents, chevron and block without the tile (176 by 168), for placing on a background of your own.
+
+|Mono glyph
+|link:{os-tag}/assets/icons/open-shell-glyph-mono.svg[`assets/icons/open-shell-glyph-mono.svg`]
+|One colour: it is filled with `currentColor`, so the surrounding text colour paints it, and the chevron and block are cut into the same single shape. For interfaces that theme their icons.
+
+|Windows icon
+|link:{os-tag}/assets/open-shell.ico[`assets/open-shell.ico`]
+|One `.ico` holding seven 32-bit sizes: 16, 24, 32, 48, 64, 128 and 256 px (there is no 512 px entry). It is the file the Windows executables embed and the Windows Terminal profile names.
+
+|PNG set
+|link:{os-tag}/assets/png/open-shell-16.png[`open-shell-16.png`],
+link:{os-tag}/assets/png/open-shell-24.png[24],
+link:{os-tag}/assets/png/open-shell-32.png[32],
+link:{os-tag}/assets/png/open-shell-48.png[48],
+link:{os-tag}/assets/png/open-shell-64.png[64],
+link:{os-tag}/assets/png/open-shell-128.png[128],
+link:{os-tag}/assets/png/open-shell-256.png[256] and
+link:{os-tag}/assets/png/open-shell-512.png[512]
+|Raster copies, all in `assets/png/`, for places that take PNG, such as launchers, package metadata and web pages. Only this set reaches 512 px.
+
+|Windows Terminal profile
+|link:{os-tag}/packaging/windows-terminal/open-shell.json[`packaging/windows-terminal/open-shell.json`]
+|A profile fragment that adds an "Open Shell" profile with the icon (see below).
+|===
+
+*Embedded executable icon.* link:{os-tag}/source/windows/open-shell.rc[`source/windows/open-shell.rc`] is the single line `1 ICON "..\\..\\assets\\open-shell.ico"`, so the Windows executables embed `assets/open-shell.ico` as their icon. Checked on 2026-12-05 by extracting the icon from the release files `open-shell-windows-x64.exe` and `open-shell-windows-arm64.exe`: both show the dark tile with the chevron and red block, not the default executable icon. Those two files are release assets of link:{os-release}[v0.2.0], next to `open-shell-linux-x64`, `open-shell-linux-arm64`, `open-shell-macos-arm64` and `open-shell.bin`.
+
+*Windows Terminal profile.* The fragment at the tag is exactly this:
+
+[source,json]
+----
+{
+    "profiles": [
+        {
+            "name": "Open Shell",
+            "commandline": "open-shell",
+            "icon": "open-shell.ico",
+            "startingDirectory": "%USERPROFILE%"
+        }
+    ]
+}
+----
+
+The `icon` value is a bare file name. According to the open-shell README it names the `open-shell.ico` that sits beside the fragment, the same file the executable embeds. At `v0.2.0` the `packaging/windows-terminal/` folder holds only the JSON and the `.ico` lives in `assets/`, so whoever installs the fragment has to put a copy of `open-shell.ico` next to it.
 == See also
 
 * xref:standard-cli-help.adoc#ch-29[CH-29, the `-lang` output-language switch], xref:standard-cli-help.adoc#ch-27[CH-27, help modes], xref:standard-cli-help.adoc#ch-28[CH-28, compatibility page]
