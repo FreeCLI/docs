@@ -19,18 +19,18 @@ Project facts live in this file; machine-wide notes in `Z:\code\MEMORIES.md`.
 - Brand assets: `docs/assets/brand/` (SVG + PNG incl. `logo-mark-256.png` for GitHub avatar).
 - Org Pages landing: `openshellorg/opensh.org` → https://openshellorg.github.io (news: AsciiDoc in `news/posts/`; keep feed newsworthy, not process directives).
 - Profile README = minimal vacancy-filler; philosophy/process → docs or `.github` README — not news.
-- Docs hub repo: `openshellorg/docs` (was `open-shell-org`); Antora component id remains `open-shell-org`; site https://docs.opensh.org/; local playbook `antora-playbook-local.yml`.
+- Docs hub repo: `openshellorg/docs` (was `open-shell-org`); Antora component id `freecli`; site https://docs.freecli.org/ (production `site.url` in playbook may lag until DNS cutover); local playbook `antora-playbook-local.yml`.
 
-## `{OSO}` certification mark
+## FreeCLI certification mark
 
-- Label: `{OSO} Certified - opensh.org`
-- Truecolor: gray `#9CA3AF` braces/dash; O `#D1D5DB`; S `#B85C5C`; O `#5A9BB0`; Certified mint `#7DCEA0`; URL cobalt `#3B6EA5`.
-- Public domain: `opensh.org` (owned); cert URL must not use `devcentr.org`.
+- Label: `FreeCLI Certified - freecli.org`
+- Truecolor: gray `#9CA3AF` braces/dash; FreeCLI letter colors TBD in `project_map.badge`; Certified mint `#7DCEA0`; URL cobalt `#3B6EA5`.
+- Public domain: `freecli.org` (owned); cert URL must not use `devcentr.org`.
 
 ## Cross-repo pointers
 
-- `project-map` + `lsgrouped` live in `openshellorg/project-map`; DevCentr consumes via Dub.
+- `project-map` + `lsgrouped` live in `FreeCLI/project-map`; DevCentr consumes via Dub.
 - Entrypoint Dispatch (shell refuse/re-exec) in `shell-architecture`; Toolchain Management Pattern canonical in DevCentr/general-knowledge — cross-link, do not duplicate.
-- Related-projects footer cluster: OpenShellOrg + DevCentr + dlang-supplemental on org sites, docs footers, and GitHub org profiles.
-- Architecture Mermaid sources: authoritative `.mmd` under `shell-architecture/docs/modules/ROOT/partials/diagrams/`; opensh.org prerenders via `mmdc` + `@openshellorg/mermaid-svg-css-vars`.
+- Related-projects footer cluster: FreeCLI + DevCentr + dlang-supplemental on org sites, docs footers, and GitHub org profiles.
+- Architecture Mermaid sources: authoritative `.mmd` under `shell-architecture/docs/modules/ROOT/partials/diagrams/`; freecli.org prerenders via `mmdc` + `@FreeCLI/mermaid-svg-css-vars` (package name may lag until republished).
 - DUB registration uses `dlang-supplemental/dub-publish` (not `dub publish`); reusable workflow `register-package.yml`.

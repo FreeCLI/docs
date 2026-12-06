@@ -8,7 +8,7 @@ import { basename, dirname, join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { findDarkModeTextGaps } from '../lib/verify-themed-svg-dark-mode.js'
 
-const repo = 'https://github.com/openshellorg/shell-architecture.git'
+const repo = 'https://github.com/FreeCLI/shell-architecture.git'
 const branch = process.env.SHELL_ARCHITECTURE_REF || 'main'
 const imageDirRel = 'docs/modules/ROOT/images'
 

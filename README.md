@@ -5,10 +5,10 @@
   <a href="https://github.com/openshellorg/docs/stargazers"><img src="https://img.shields.io/github/stars/openshellorg/docs.svg?style=for-the-badge" alt="Stars"></a>
   <a href="https://github.com/openshellorg/docs/issues"><img src="https://img.shields.io/github/issues/openshellorg/docs.svg?style=for-the-badge" alt="Issues"></a>
   <br />
-  <h3 align="center">OpenShellOrg Docs</h3>
+  <h3 align="center">FreeCLI Docs</h3>
   <p align="center">
-    OpenShellOrg documentation hub. Antora site aggregating openshellorg projects (SOS + companion tooling docs).<br />
-    <a href="https://docs.opensh.org/"><strong>Explore the docs</strong></a>
+    FreeCLI documentation hub. Antora site aggregating FreeCLI projects (SOS + companion tooling docs).<br />
+    <a href="https://docs.freecli.org/"><strong>Explore the docs</strong></a>
     <br />
     <br />
     <a href="https://github.com/openshellorg/docs/issues">Report Bug</a>
@@ -18,7 +18,7 @@
 </div>
 
 <p align="center">
-  <img src="assets/brand/logo-mark.svg" width="160" height="160" alt="OpenShellOrg" />
+  <img src="assets/brand/logo-mark.svg" width="160" height="160" alt="FreeCLI" />
 </p>
 
 <details>
@@ -34,7 +34,7 @@
 
 ## About The Project
 
-Documentation hub for [OpenShellOrg](https://github.com/openshellorg) — Antora site aggregating org projects, plus SOS certification packages in this monorepo. The published site follows the [facto-stack](https://github.com/antora-supplemental/facto-stack) Antora compose pack (Valentus + Lunr + page-context + site-nav-tree + maint extensions), aligned with [DevCentr docs](https://docs.devcentr.org/).
+Documentation hub for [FreeCLI](https://github.com/FreeCLI) — Antora site aggregating org projects, plus SOS certification packages in this monorepo. The published site follows the [facto-stack](https://github.com/antora-supplemental/facto-stack) Antora compose pack (Valentus + Lunr + page-context + site-nav-tree + maint extensions), aligned with [DevCentr docs](https://docs.devcentr.org/).
 
 ### Mission
 
@@ -49,13 +49,12 @@ SOS remains the certification/flag work in this monorepo. Structured-shell direc
 
 | Repo | Role |
 |------|------|
-| [shell-architecture](https://github.com/openshellorg/shell-architecture) | Thesis and layers: structured I/O, SOS, terminals, Dev-Centr relationship |
-| [nu-require](https://github.com/openshellorg/nu-require) | `validate()` — require / relaunch under Nushell; optional install offer |
-| [nu-emit](https://github.com/openshellorg/nu-emit) | C-first API to emit structured rows (JSONL) without hand-rolling JSON |
+| [shell-architecture](https://github.com/FreeCLI/shell-architecture) | Thesis and layers: structured I/O, SOS, terminals, Dev-Centr relationship |
+| [plush](https://github.com/FreeCLI/plush) | Plus Shell reference shell (`plush`; v0.2.x release assets still named `open-shell`) |
+| [nu-require](https://github.com/FreeCLI/nu-require) | `validate()` — require / relaunch under Nushell; optional install offer |
+| [nu-emit](https://github.com/FreeCLI/nu-emit) | C-first API to emit structured rows (JSONL) without hand-rolling JSON |
 
-**Name collision:** We are not [NVIDIA OpenShell](https://github.com/NVIDIA/OpenShell) (agent sandbox runtime). Different problem, similar words.
-
-Dev-Centr **recommends/configures** Nushell for developers; OpenShellOrg **standardizes and tools**. Keep the orgs aligned, not merged.
+Dev-Centr **recommends/configures** Nushell for developers; FreeCLI **standardizes and tools**. Keep the orgs aligned, not merged.
 
 ### Repository structure
 
@@ -90,13 +89,13 @@ This hub uses the [antora-diagram-engines](https://github.com/antora-supplementa
 | AsciiDoc `[source,mermaid]` (and `.mermaid-client` roles) | Client Mermaid in the browser | `@antora-supplemental/mermaid-client` |
 | PlantUML and other Kroki diagram types in AsciiDoc | Build-time bake via Kroki | `asciidoctor-kroki` (`kroki-server-url`, `kroki-fetch-diagram`) |
 | Baked SVG + client Mermaid hosts | Lightbox / zoom UI | `@antora-supplemental/diagram-lightbox` |
-| `image::…[.themed-svg]` committed figures (e.g. shell-architecture) | Pre-generated adaptive/host SVGs in the product repo (`mermaid-cli` + `@devcentr/mermaid-svg-css-vars`); runtime recolor via `@devcentr/themed-svg` | Bake freshness: [shell-architecture](https://github.com/openshellorg/shell-architecture) `pnpm diagrams:check` / `pnpm test` (not re-run from this hub) |
+| `image::…[.themed-svg]` committed figures (e.g. shell-architecture) | Pre-generated adaptive/host SVGs in the product repo (`mermaid-cli` + `@devcentr/mermaid-svg-css-vars`); runtime recolor via `@devcentr/themed-svg` | Bake freshness: [shell-architecture](https://github.com/FreeCLI/shell-architecture) `pnpm diagrams:check` / `pnpm test` (not re-run from this hub) |
 
 Playbook attrs: `mermaid-client: ''`, `mermaid-client-mode: client`. Supplemental UI loads `mermaid-client-*` and `diagram-lightbox-*` partials after SoftNav (Facto stack demo pattern).
 
 **Hub diagram CI** (`pnpm diagrams:check:all`): sync/check vendored themed-svg runtime, static dark-mode text audit on committed adaptive SVGs (no mermaid-cli / Puppeteer), and verifier unit tests. Antora build runs `verify-themed-svg-dark-mode` as warnings on catalog SVGs.
 
-**Mermaid → SVG bake is not validated here.** Hub Actions do not run mermaid-cli or Puppeteer. If you change `.mmd` or theme manifests in a product repo, run that repo’s `pnpm diagrams` / `pnpm diagrams:check` on a developer machine before merge ([shell-architecture diagrams guide](https://github.com/openshellorg/shell-architecture/blob/main/diagrams/README.adoc)). See [CONTRIBUTING.md](CONTRIBUTING.md).
+**Mermaid → SVG bake is not validated here.** Hub Actions do not run mermaid-cli or Puppeteer. If you change `.mmd` or theme manifests in a product repo, run that repo’s `pnpm diagrams` / `pnpm diagrams:check` on a developer machine before merge ([shell-architecture diagrams guide](https://github.com/FreeCLI/shell-architecture/blob/main/diagrams/README.adoc)). See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Installation
 
@@ -125,15 +124,15 @@ pnpm docs
 pnpm diagrams:check:all
 ```
 
-Published docs: https://docs.opensh.org/
+Published docs: https://docs.freecli.org/
 
-Org site: https://openshellorg.github.io/
+Org site: https://freecli.org/ (legacy: https://openshellorg.github.io/)
 
 See the [changelog](docs/modules/changelog/pages/index.adoc) (published as the Changelog page of the docs site).
 
 ## Contact
 
-Open Shell Org — openshell@devcentr.org
+FreeCLI — openshell@devcentr.org
 
 Project Link: https://github.com/openshellorg/docs
 

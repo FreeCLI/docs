@@ -1,4 +1,4 @@
-# Diagram audits in openshellorg/docs
+# Diagram audits in openshellorg/docs (FreeCLI docs hub)
 
 ## What hub CI runs
 
@@ -16,4 +16,4 @@ Orchestration: `pnpm diagrams:check:all` (see `.github/workflows/docs.yml` **dia
 - Upstream `pnpm diagrams:check` (mermaid-cli / Puppeteer)
 - Any diff of `.mmd` source against baked `images/*.svg`
 
-Contributors who edit `.mmd` or `*.theme.json` in [shell-architecture](https://github.com/openshellorg/shell-architecture) must run `pnpm diagrams` and `pnpm diagrams:check` (or `pnpm test`) locally. See [diagrams/README.adoc](https://github.com/openshellorg/shell-architecture/blob/main/diagrams/README.adoc) and [CONTRIBUTING.md](../CONTRIBUTING.md).
+Contributors who edit `.mmd` or `*.theme.json` in [shell-architecture](https://github.com/FreeCLI/shell-architecture) must run `pnpm diagrams` and `pnpm diagrams:check` (or `pnpm test`) locally. See [diagrams/README.adoc](https://github.com/FreeCLI/shell-architecture/blob/main/diagrams/README.adoc) and [CONTRIBUTING.md](../CONTRIBUTING.md).

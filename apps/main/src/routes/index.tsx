@@ -12,7 +12,7 @@ export default function Home() {
 
   return (
     <main>
-      <Title>Open Shell Organization (OSO)</Title>
+      <Title>FreeCLI</Title>
 
       <header>
         <div class="oso-logo">
@@ -49,7 +49,7 @@ export default function Home() {
       <section style={{ "margin-top": "2rem" }}>
         <h3>Market Position</h3>
         <p>
-          The OSO resolves "Syntax Fracture" by providing a single source of truth.
+          FreeCLI resolves "Syntax Fracture" by providing a single source of truth.
           The SOS renders the "GNU vs. BSD vs. Windows" syntax debate obsolete.
         </p>
         <a href="http://localhost:4321" style={{ color: "var(--oso-blue)" }}>Read the SOS Specification &rarr;</a>
