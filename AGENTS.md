@@ -24,7 +24,7 @@ Project facts live in this file; machine-wide notes in `Z:\code\MEMORIES.md`.
 ## FreeCLI certification mark
 
 - Label: `{FreeCLI} Certified - freecli.org`
-- Truecolor: gray `#9CA3AF` braces/dash; FreeCLI letter colors not decided yet (pre-rename `{OSO}` palette: O `#D1D5DB`, S `#B85C5C`, O `#5A9BB0`); Certified mint `#7DCEA0`; URL cobalt `#3B6EA5`.
+- Truecolor (TTY `on-dark`, background `#0B1526`): gray `#9CA3AF` braces/dash; letters F `#8ECAE6`, r `#CDB4DB`, e `#95D5B2`, e `#F4A261`, C `#E76F51`, L `#E9ECEF`, I `#48CAE4`; Certified mint `#7DCEA0`; URL cobalt `#3B6EA5`. Light-surface letter set is in `assets/brand/PALETTE.md`.
 - Public domain: `freecli.org` (owned); cert URL must not use `devcentr.org`.
 
 ## Cross-repo pointers

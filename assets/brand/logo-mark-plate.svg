@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="FreeCLI">
+  <defs>
+    <linearGradient id="freecliPlate_bg" x1="32" y1="16" x2="224" y2="240" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0B1526"/>
+      <stop offset="1" stop-color="#12233A"/>
+    </linearGradient>
+    <linearGradient id="freecliPlate_rim" x1="0" y1="0" x2="0" y2="256" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F4F7FB" stop-opacity="0.14"/>
+      <stop offset="0.55" stop-color="#F4F7FB" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="freecliPlate_arc" x1="72" y1="48" x2="220" y2="208" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#00D2FF" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#0486A8" stop-opacity="0.5"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="48" fill="url(#freecliPlate_bg)"/>
+  <rect x="1" y="1" width="254" height="254" rx="47" fill="none" stroke="url(#freecliPlate_rim)" stroke-width="2"/>
+  <g transform="translate(44 44) scale(3.42857)">
+    <path fill="#E8EEF4" d="M15 7C7 7 5 14 5 28s2 21 10 21h5v-4h-4c-4 0-5-4-5-17s1-17 5-17h4V7h-5z"/>
+    <path fill="#E8EEF4" d="M15 23h9v10h-9c-3 0-4-2.5-4-5s1-5 4-5z"/>
+    <g fill="none" stroke="url(#freecliPlate_arc)" stroke-width="3" stroke-linecap="round">
+      <path d="M27 42c0-14 9-24 20-24"/>
+      <path d="M25 46c0-18 13-30 26-30"/>
+      <path d="M23 50c0-22 17-36 32-36"/>
+    </g>
+  </g>
+</svg>

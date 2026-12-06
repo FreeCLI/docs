@@ -2,6 +2,10 @@
 
 == 2026-12-06
 
+=== FreeCLI mark and certification letter colors
+
+* The hub brand kit (`assets/brand/`, the site logo, and the org profile assets) now uses the FreeCLI mark: an open brace with cyan arcs, a path-outlined **FreeCLI** wordmark, and the tagline "Standards for better CLIs". The typographic `{FreeCLI}` certification letters are locked; TTY uses the `on-dark` set in `assets/brand/PALETTE.md`.
+
 === plush v0.3.1 in the icon and status docs
 
 * xref:ROOT:standard-shell-input-language.adoc#il-icon[Shell icon] and the implementation-status list now point at link:https://github.com/FreeCLI/plush/releases/tag/v0.3.1[plush v0.3.1]. The rename from `open-shell` landed in v0.3.0 (https://github.com/FreeCLI/plush/pull/1[plush#1]); v0.3.1 fixes the Windows Terminal fragment install script. Asset links at the `v0.3.1` tag use `plush.svg`, `plush.ico`, `plush.json`, `plush-windows-terminal-fragment.zip` and `Fragments\FreeCLI\`. The DUB package is link:https://code.dlang.org/packages/plush[`plush`] (0.3.0 and 0.3.1). The shim package is `freecli.plush` (commands `plush` and `osh`). prohelp v0.3.2 (https://github.com/FreeCLI/prohelp/pull/2[prohelp#2]) is current. Historical v0.2.0 and v0.2.1 notes stay, under the old `open-shell` names.

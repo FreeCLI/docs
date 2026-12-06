@@ -21,14 +21,39 @@ The URL answers *who* certified the tool. Do not use a DevCentr subdomain in the
 
 === Truecolor (TTY)
 
-Use 24-bit `\x1b[38;2;R;G;Bm` sequences (shared helper: `project_map.badge`). The letter colors for `FreeCLI` are not decided yet; until they are, the helper keeps the pre-rename `+{OSO}+` letter palette shown in the note below the table.
+Use 24-bit `\x1b[38;2;R;G;Bm` sequences (shared helper: `project_map.badge`). The TTY badge uses the `on-dark` letter set, chosen to match the FreeCLI mark (navy, cyan arcs, coral cursor) and to meet WCAG AA (>= 4.5:1) on a `#0B1526` terminal background. Use the `on-light` set only on light docs surfaces such as `#F4F7FB`. One hex per letter cannot meet AA on both.
 
 | Segment | Hex |
 |---|---|
 | `{` `}` and `-` | `#9CA3AF` |
-| `FreeCLI` letters | not decided yet |
 | `Certified` | `#7DCEA0` (mint) |
 | `freecli.org` | `#3B6EA5` (cobalt) |
+
+`on-dark` letters (TTY, background `#0B1526`):
+
+| Letter | Hex |
+|---|---|
+| F | `#8ECAE6` |
+| r | `#CDB4DB` |
+| e (first) | `#95D5B2` |
+| e (second) | `#F4A261` |
+| C | `#E76F51` |
+| L | `#E9ECEF` |
+| I | `#48CAE4` |
+
+`on-light` letters (docs, background `#F4F7FB`):
+
+| Letter | Hex |
+|---|---|
+| F | `#0369A1` |
+| r | `#7C3AED` |
+| e (first) | `#15803D` |
+| e (second) | `#C2410C` |
+| C | `#B91C1C` |
+| L | `#1E293B` |
+| I | `#0E7490` |
+
+The palette file in the docs brand kit is `assets/brand/PALETTE.md`. The `project_map.badge` helper still emits the pre-rename `+{OSO}+` string until that library is switched to these colors.
 
 NOTE: Pre-rename palette for the `+{OSO}+` letters: first `O` `#D1D5DB`, `S` `#B85C5C`, second `O` `#5A9BB0`.
 

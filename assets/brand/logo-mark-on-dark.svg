@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56" role="img" aria-label="FreeCLI">
+  <defs>
+    <linearGradient id="freecliMark_arc" x1="20" y1="6" x2="54" y2="50" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#00D2FF" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#0486A8" stop-opacity="0.55"/>
+    </linearGradient>
+  </defs>
+  <!-- Open brace monogram (paths, reads at 32px) -->
+  <path fill="#E8EEF4" d="M15 7C7 7 5 14 5 28s2 21 10 21h5v-4h-4c-4 0-5-4-5-17s1-17 5-17h4V7h-5z"/>
+  <path fill="#E8EEF4" d="M15 23h9v10h-9c-3 0-4-2.5-4-5s1-5 4-5z"/>
+  <!-- Concentric standard arcs (evolved from org shell strokes) -->
+  <g fill="none" stroke="url(#freecliMark_arc)" stroke-width="3" stroke-linecap="round">
+    <path d="M27 42c0-14 9-24 20-24"/>
+    <path d="M25 46c0-18 13-30 26-30"/>
+    <path d="M23 50c0-22 17-36 32-36"/>
+  </g>
+</svg>

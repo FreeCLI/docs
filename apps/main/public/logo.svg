@@ -1,9 +1,33 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 40" role="img" aria-label="FreeCLI">
-  <text x="5" y="30" font-family="Cascadia Mono, Consolas, ui-monospace, monospace" font-weight="700" font-size="28">
-    <tspan fill="#F4F7FB">{</tspan>
-    <tspan fill="#F4F7FB">O</tspan>
-    <tspan fill="#FF3131">S</tspan>
-    <tspan fill="#00D2FF">O</tspan>
-    <tspan fill="#F4F7FB">}</tspan>
-  </text>
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 160" role="img" aria-label="FreeCLI">
+  <defs>
+    <linearGradient id="freecliLock_bg" x1="16" y1="12" x2="132" y2="148" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0B1526"/>
+      <stop offset="1" stop-color="#12233A"/>
+    </linearGradient>
+    <linearGradient id="freecliLock_rim" x1="8" y1="16" x2="8" y2="144" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F4F7FB" stop-opacity="0.14"/>
+      <stop offset="0.55" stop-color="#F4F7FB" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="freecliLock_arc" x1="28" y1="36" x2="124" y2="124" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#00D2FF" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#0486A8" stop-opacity="0.5"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="16" width="128" height="128" rx="28" fill="url(#freecliLock_bg)"/>
+  <rect x="9" y="17" width="126" height="126" rx="27" fill="none" stroke="url(#freecliLock_rim)" stroke-width="2"/>
+  <g transform="translate(22 22) scale(2.2857)">
+    <path fill="#E8EEF4" d="M15 7C7 7 5 14 5 28s2 21 10 21h5v-4h-4c-4 0-5-4-5-17s1-17 5-17h4V7h-5z"/>
+    <path fill="#E8EEF4" d="M15 23h9v10h-9c-3 0-4-2.5-4-5s1-5 4-5z"/>
+    <g fill="none" stroke="url(#freecliLock_arc)" stroke-width="3" stroke-linecap="round">
+      <path d="M27 42c0-14 9-24 20-24"/>
+      <path d="M25 46c0-18 13-30 26-30"/>
+      <path d="M23 50c0-22 17-36 32-36"/>
+    </g>
+  </g>
+  <g transform="translate(148 36) scale(1.28)">
+    <path fill="#0B1526" d="M 33.212891,22.267578 H 20.365234 v 8.9375 h 11.806641 v 6.652344 H 20.365234 V 52 H 12.164063 V 15.589844 h 21.048828 z m 20.966014,10.96875 q -1.447265,-0.787109 -3.376953,-0.787109 -2.615234,0 -4.08789,1.929687 -1.472657,1.904297 -1.472657,5.205078 V 52 H 37.217968 V 26 h 8.023437 v 4.824219 h 0.101563 q 1.904297,-5.28125 6.855469,-5.28125 1.269531,0 1.980468,0.304687 z m 25.688672,8.048828 H 62.906639 q 0.40625,5.66211 7.134766,5.66211 4.291015,0 7.541015,-2.03125 v 5.789062 q -3.605468,1.929688 -9.36914,1.929688 -6.296875,0 -9.775391,-3.478516 -3.478516,-3.503906 -3.478516,-9.75 0,-6.474609 3.757813,-10.257813 3.757812,-3.783203 9.242187,-3.783203 5.6875,0 8.785157,3.376953 3.123047,3.376954 3.123047,9.166016 z m -7.439454,-4.925781 q 0,-5.585938 -4.519531,-5.585938 -1.929687,0 -3.351562,1.59961 -1.396485,1.599609 -1.701172,3.986328 z m 34.372267,4.925781 H 89.839455 q 0.40625,5.66211 7.134765,5.66211 4.29102,0 7.54102,-2.03125 v 5.789062 q -3.60547,1.929688 -9.369145,1.929688 -6.296875,0 -9.77539,-3.478516 -3.478516,-3.503906 -3.478516,-9.75 0,-6.474609 3.757813,-10.257813 3.757812,-3.783203 9.242187,-3.783203 5.687501,0 8.785161,3.376953 3.12304,3.376954 3.12304,9.166016 z m -7.439451,-4.925781 q 0,-5.585938 -4.519531,-5.585938 -1.929688,0 -3.351563,1.59961 -1.396484,1.599609 -1.701172,3.986328 z M 137.2625,50.705078 q -3.98633,1.929688 -10.41016,1.929688 -8.37891,0 -13.17773,-4.925782 -4.79883,-4.925781 -4.79883,-13.126953 0,-8.734375 5.38281,-14.167969 5.4082,-5.433593 14.01563,-5.433593 5.33203,0 8.98828,1.345703 v 7.896484 q -3.65625,-2.183594 -8.32813,-2.183594 -5.1289,0 -8.27734,3.22461 -3.14844,3.224609 -3.14844,8.734375 0,5.28125 2.9707,8.429687 2.97071,3.123047 7.99805,3.123047 4.79883,0 8.78516,-2.335937 z M 164.09375,52 H 142.41016 V 15.589844 h 8.20117 v 29.757812 h 13.48242 z m 11.90157,0 h -8.20118 V 15.589844 h 8.20118 z"/>
+    <rect x="108.876" y="55.2" width="67.12" height="3.4" rx="1.7" fill="#3B6EA5"/>
+  </g>
+  <text x="156" y="134" font-family="ui-sans-serif, system-ui, Segoe UI, sans-serif" font-size="16" fill="#4A607A">Standards for better CLIs</text>
 </svg>
+
