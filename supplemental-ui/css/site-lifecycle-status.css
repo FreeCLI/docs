@@ -1,18 +1,32 @@
-/* Config Lifecycle Management status labels (SOS protocol table). */
+/* Config Lifecycle Management status labels (SOS protocol table).
+   Explicit per-scheme colors: the theme admonition colors fall under 4.5:1 as text
+   (contrast-check, 2026-12-05), so these labels set their own AA-passing values. */
 .doc .lifecycle-status {
   font-family: var(--monospace-font-family, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
   font-weight: 600;
   font-size: 0.95em;
 }
 .doc .lifecycle-status-active {
-  color: var(--valentus-admonition-tip, #059669);
+  color: #047857;
 }
 .doc .lifecycle-status-deprecated {
-  color: var(--valentus-admonition-warning, #d97706);
+  color: #b45309;
 }
 .doc .lifecycle-status-expired {
-  color: var(--valentus-admonition-important, #dc2626);
+  color: #b91c1c;
 }
 .doc .lifecycle-status-unknown {
-  color: var(--valentus-admonition-note, #2563eb);
+  color: #1d4ed8;
+}
+:root.dark-theme .doc .lifecycle-status-active {
+  color: #34d399;
+}
+:root.dark-theme .doc .lifecycle-status-deprecated {
+  color: #fbbf24;
+}
+:root.dark-theme .doc .lifecycle-status-expired {
+  color: #f87171;
+}
+:root.dark-theme .doc .lifecycle-status-unknown {
+  color: #60a5fa;
 }
