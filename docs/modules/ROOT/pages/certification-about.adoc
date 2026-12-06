@@ -1,7 +1,7 @@
-= OSO Certification Program
-:description: How to certify a CLI with the Open Shell Organization mark.
+= FreeCLI Certification Program
+:description: How to certify a CLI with the FreeCLI mark.
 
-The *Open Shell Organization* (OSO) provides a formal certification for command line utilities.
+*FreeCLI* provides a formal certification for command line utilities.
 
 == Why Certify?
 
@@ -14,23 +14,21 @@ Upon certification, the command line app is allowed (and encouraged) to display 
 === Required text
 
 ----
-{OSO} Certified - opensh.org
+FreeCLI Certified - freecli.org
 ----
 
 The URL answers *who* certified the tool. Do not use a DevCentr subdomain in the mark.
 
 === Truecolor (TTY)
 
-Use 24-bit `\x1b[38;2;R;G;Bm` sequences (shared helper: `project_map.badge` / OSO constants):
+Use 24-bit `\x1b[38;2;R;G;Bm` sequences (shared helper: `project_map.badge` / FreeCLI constants). Until the badge helper is updated, reuse the legacy OSO color table for braces and letters where applicable:
 
 | Segment | Hex |
 |---|---|
 | `{` `}` and `-` | `#9CA3AF` |
-| first `O` | `#D1D5DB` |
-| `S` | `#B85C5C` |
-| second `O` | `#5A9BB0` |
+| `FreeCLI` letters (default) | `#D1D5DB` / accent tones as in brand |
 | `Certified` | `#7DCEA0` (mint) |
-| `opensh.org` | `#3B6EA5` (cobalt) |
+| `freecli.org` | `#3B6EA5` (cobalt) |
 
 Emit plain ASCII when piped, `-json` (the legacy `--json` is a deprecated alias), or `NO_COLOR` is set. Bold (`\x1b[1m`) is optional and not locked.
 
@@ -43,7 +41,7 @@ Product-specific hint (what the tool is / is not). Omit when piped or JSON.
 
 *Status: PROPOSED* (Ryan: tools "may also need to use a compound release name from hereon out"). Not a requirement yet.
 
-A certified tool's release version would carry the version of the Open Shell Organization standard it conforms to as SemVer build metadata:
+A certified tool's release version would carry the version of the FreeCLI standard it conforms to as SemVer build metadata:
 
 [source,text]
 ----
@@ -67,4 +65,4 @@ Certified CLIs on Unix-like hosts must ship:
 
 == Domain
 
-Public home: https://opensh.org/[opensh.org] (owned). Wire DNS to GitHub Pages (or another docs host). `openshell.org` may be acquired later as a redirect.
+Public home: https://freecli.org/[freecli.org] (owned). Wire DNS to GitHub Pages (or another docs host). Legacy `opensh.org` redirects when DNS is ready.

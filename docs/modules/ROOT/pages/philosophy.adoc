@@ -1,7 +1,7 @@
 = Philosophy
-:description: What OpenShellOrg stands for, how it relates to Dev-Centr, and the NVIDIA OpenShell name collision.
+:description: What FreeCLI stands for and how it relates to Dev-Centr.
 
-OpenShellOrg improves shells and CLIs through *standards, certification, and companion tooling* — not by shipping another shell language.
+FreeCLI improves shells and CLIs through *standards, certification, and companion tooling* — not by shipping another shell language.
 
 == Two tracks
 
@@ -15,14 +15,14 @@ OpenShellOrg improves shells and CLIs through *standards, certification, and com
 
 Deeper thesis: xref:shell-architecture::index.adoc[shell-architecture].
 
-== Dev-Centr and OpenShellOrg
+== Dev-Centr and FreeCLI
 
 The orgs *overlap* and should stay *aligned*.
 They should not merge.
 
 [cols="1,1"]
 |===
-| Dev-Centr | OpenShellOrg
+| Dev-Centr | FreeCLI
 
 | Recommends and configures (e.g. Nushell for developers); Toolchain Management / TCF
 | Standardizes and tools (SOS, companion libs, progressive help, entrypoint dispatch)
@@ -31,7 +31,7 @@ They should not merge.
 | "What should CLI authors converge on?"
 |===
 
-Rule of thumb: Dev-Centr points practitioners; OpenShellOrg writes specs and ships small libraries.
+Rule of thumb: Dev-Centr points practitioners; FreeCLI writes specs and ships small libraries.
 Cross-link; do not duplicate governance.
 
 Detail: xref:shell-architecture::devcentr.adoc[Relationship] · xref:shell-architecture::division-of-labor.adoc[Division of labor] · xref:ecosystem.adoc[Ecosystem]
@@ -40,10 +40,6 @@ Also: link:https://devcentr.org[devcentr.org] · link:https://docs.devcentr.org[
 
 PlayTime (a document runner that spawns argv) *rhymes* with this org. It lives in Dev-Centr `scriptbook` while it is being built. See xref:shell-architecture::playtime-at-the-shell-boundary.adoc[PlayTime at the shell boundary].
 
-== Name collision
+== Why the name
 
-OpenShellOrg is *not* https://github.com/NVIDIA/OpenShell[NVIDIA OpenShell].
-
-NVIDIA OpenShell is an agent sandbox runtime.
-We care about structured pipelines, CLI flag hygiene, and progressive help.
-Different problem domain; similar words — keep the disclaimer visible for newcomers.
+"opensh" kept getting mistyped as "openshell", and *FreeCLI* says what the project is: a freedesktop-style family of open specs for CLIs and shells.

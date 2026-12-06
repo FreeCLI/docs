@@ -13,7 +13,7 @@ The key words MUST, SHOULD and MAY follow https://www.rfc-editor.org/info/bcp14[
 It complements the general xref:certification-about.adoc[Certification Program].
 
 IMPORTANT: Who grants certification, whether a third-party review is required, and the final name and artwork of any badge are open decisions.
-Until they are recorded here, only *self-declared conformance* (below) is available, and it MUST NOT be presented as OSO certification.
+Until they are recorded here, only *self-declared conformance* (below) is available, and it MUST NOT be presented as FreeCLI certification.
 
 == Levels
 
@@ -162,8 +162,8 @@ The statement MUST name the level, the standard page, the date it was checked an
 
 [source,text]
 ----
-Conforms to OpenShellOrg CLI Dispatch (level: Strict), checked 2026-10-26 against pkg 3.0.0.
-https://docs.opensh.org/open-shell-org/standard-cli-dispatch.html
+Conforms to FreeCLI CLI Dispatch (level: Strict), checked 2026-10-26 against pkg 3.0.0.
+https://docs.freecli.org/freecli/standard-cli-dispatch.html
 ----
 
 A *Migrating* statement MUST also name the major version in which strict becomes the default.

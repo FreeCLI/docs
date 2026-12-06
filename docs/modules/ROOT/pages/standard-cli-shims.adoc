@@ -19,8 +19,8 @@ In this page, a *conforming publisher* is an application installer, installer bu
 Requirement ids (`SH-n`) are stable so tools, reviews, and certification can cite them.
 An id is never reused or renumbered; a withdrawn rule keeps its id and is marked withdrawn.
 
-.Legacy O(N) PATH pollution versus O(1) OpenShellOrg CLI shim registration
-image::cli-shims-architecture.svg["Comparison of legacy per-app PATH pollution hitting Windows 4094-character truncation versus O(1) OpenShellOrg CLI shim registration in a single canonical bin directory",width=820]
+.Legacy O(N) PATH pollution versus O(1) FreeCLI CLI shim registration
+image::cli-shims-architecture.svg["Comparison of legacy per-app PATH pollution hitting Windows 4094-character truncation versus O(1) FreeCLI CLI shim registration in a single canonical bin directory",width=820]
 
 == Why PATH per application breaks (especially on Windows)
 

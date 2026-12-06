@@ -26,7 +26,7 @@ Programming languages solved the first problem long ago with modules and qualifi
 
 NS-1:: A conforming shell MUST resolve the first word of a command through a hierarchical command namespace, not by searching folders. Nodes are slash-separated paths of lowercase words grouped by task, for example `install`, `install/npm`, `vcs/status`.
 
-NS-2:: A tool MUST enter the namespace by a *registration manifest* that names every node it claims, its package, version and publisher. The shell host MUST record each registration (who, what, when). Manifests are written in JSON5 and validated by JSON Schema after parsing (see https://github.com/openshellorg/command-namespace[command-namespace]).
+NS-2:: A tool MUST enter the namespace by a *registration manifest* that names every node it claims, its package, version and publisher. The shell host MUST record each registration (who, what, when). Manifests are written in JSON5 and validated by JSON Schema after parsing (see https://github.com/FreeCLI/command-namespace[command-namespace]).
 
 NS-3:: Two manifests claiming the same node MUST be reported as a conflict. The shell MUST NOT let the most recent installer win silently.
 
@@ -36,7 +36,7 @@ NS-5:: Running a file by path MUST stay possible, but only explicitly (a path-sh
 
 NS-6:: A node MUST declare its CLI style (strict by default, per xref:standard-cli-styles.adoc[CLI Styles] CS-1 and CS-2). A resolver-style front door such as `install` is a node whose children are providers registered by each package manager. The command is literally `install`, to keep the interface seamless; on Unix the existing `install(1)` file copier is registered at `legacy/install`, and install(1)-style arguments are handed through to it so build scripts keep working (passthrough PROVISIONAL).
 
-NS-7:: A tool SHOULD publish its own token table (subcommands, contextual flags, free flags) in its manifest and SHOULD use the same table in its own parser. This lets inspection tools list commands, flags, conflicts and installed packages across every manager without running any command or its help. Free flags are non-contextual: they mean the same in every command, use the `+` sigil, and their order doesn't matter (`+yes +verbose`); repeating the sigil steps through levels. Contextual flags use `-`: their meaning depends on the verb and their position matters (`install -npm <pkgname>`), and their spelling follows NS-15 (<<option-syntax>>). The inspection tool is https://github.com/openshellorg/name[`name`] (`name which`, `name conflicts`).
+NS-7:: A tool SHOULD publish its own token table (subcommands, contextual flags, free flags) in its manifest and SHOULD use the same table in its own parser. This lets inspection tools list commands, flags, conflicts and installed packages across every manager without running any command or its help. Free flags are non-contextual: they mean the same in every command, use the `+` sigil, and their order doesn't matter (`+yes +verbose`); repeating the sigil steps through levels. Contextual flags use `-`: their meaning depends on the verb and their position matters (`install -npm <pkgname>`), and their spelling follows NS-15 (<<option-syntax>>). The inspection tool is https://github.com/FreeCLI/name[`name`] (`name which`, `name conflicts`).
 
 NS-8:: When a version manager controls a node, the manifest for each version SHOULD mark which commands and flags were added, removed or changed since the previous release. This is a visual cue and learning aid, not a full diff.
 
@@ -70,7 +70,7 @@ NS-15:: A conforming tool's own options MUST use a single dash (`-`), read by th
 +
 `--long` is a deprecated legacy alias, scheduled for deletion in the next major revision of the standard; frameworks MUST warn about it at build time and at run time (<<legacy-double-dash>>). Repeated dashes (`--x`, `---x`) are reserved for a future meaning, which is OPEN (<<reserved-repeated-dash>>). Documentation and examples MUST use the single-dash form.
 +
-*DECIDED 2026-12-05 (Ryan): in open-shell native syntax the `--` prefix is retired* (<<double-dash-retired>>). Native syntax has no `--long`, no `--x` / `---x` depth and no bare `--` end-of-options marker; the legacy-shell rules above are unchanged. The legacy form of records and nesting uses `/` as the separator (<<namespace-separator>>).
+*DECIDED 2026-12-05 (Ryan): in Plus Shell native syntax the `--` prefix is retired* (<<double-dash-retired>>). Native syntax has no `--long`, no `--x` / `---x` depth and no bare `--` end-of-options marker; the legacy-shell rules above are unchanged. The legacy form of records and nesting uses `/` as the separator (<<namespace-separator>>).
 
 === Grammar
 
@@ -82,7 +82,7 @@ token   = "-"                              ; operand (stdin/stdout), NS-15 item 
         | "-" letter                       ; short alias            -v
         | "-" letter 1*("-" letter)        ; explicit group         -x-v-z
         | "-" word *("-" part)             ; long option            -version, -dry-run, -xvz
-        | "--" ...                         ; legacy shells only: deprecated alias of "-"; retired in open-shell native (see below)
+        | "--" ...                         ; legacy shells only: deprecated alias of "-"; retired in Plus Shell native (see below)
         | "-" word 1*( "/" key )           ; legacy form of a record or nested option, -video/codec (see "Slash namespace separator")
 key     = word
 letter  = %x61-7A / DIGIT                  ; one character
@@ -125,7 +125,7 @@ Later one-letter parts inside a long name (`-ipv-4`) are legal; only the *first*
 [#token-kinds]
 === Token kinds and bare-word nodes (decided)
 
-Decided 2026-10-26 (Ryan). An OSO command line has exactly three kinds of token:
+Decided 2026-10-26 (Ryan). A FreeCLI command line has exactly three kinds of token:
 
 . *Switches*: tokens that start with `-` (and are not exactly `-`), read by the NS-15 rules above (`-version`, `-v`, `-x-v-z`). The `+` free flags of NS-7 are a separate sigil and are unchanged.
 . *Values*: bare strings, such as operands and option arguments (`<pkgname>`, `file.txt`, the `-` operand).
@@ -151,7 +151,7 @@ This keeps `<command> help` valid alongside `-help`, and reconciles xref:standar
 |`help-checker : help` |`:` makes `help` the implied positional input, a file named `help`, not the `help` node
 |`install : help` |`:` makes `help` a value: installs a package named `help`
 |`install :: help commit` |`::` escapes the rest of the line: `help` and `commit` are both package names
-|`encode -output "-final.mkv"` |in `open-shell`, double quotes mark a hyphen-leading value; bare `-final.mkv` is banned as an input value (DECIDED 2026-11-29)
+|`encode -output "-final.mkv"` |in `plush`, double quotes mark a hyphen-leading value; bare `-final.mkv` is banned as an input value (DECIDED 2026-11-29)
 |`redub help` |`help` is a node if `redub` declares it (CH-2 requires it); otherwise `help` is a value, a package named `help`
 |`install -npm help` |if `install/npm` declares no `help` node at that position, `help` is the value (a package name)
 |`echo commit` |`echo` declares no nodes, so `commit` is a value
@@ -163,7 +163,7 @@ This keeps `<command> help` valid alongside `-help`, and reconciles xref:standar
 
 *Why not quotes in legacy shells.* Legacy shells (bash/zsh) strip quotes before building argv, so `install "help"` and `install help` reach the tool as the same argument. In those shells, quoting cannot tell a node from a value; only a token the tool itself sees can.
 
-*Hyphen-leading values (DECIDED 2026-11-29, Ryan).* Bare hyphen-leading tokens are banned as input values. In `open-shell`, a hyphen-leading value MUST be written in double quotes (`-output "-final.mkv"` instead of `-output : -final.mkv`), which is visually clearer than `:`. In legacy shells (bash/zsh) where quotes are stripped before argv, positional hyphen-leading values still fall back to `:` or `./`. Future shell scripting SHOULD pass structured data instead of relying on text-based string parsing.
+*Hyphen-leading values (DECIDED 2026-11-29, Ryan).* Bare hyphen-leading tokens are banned as input values. In `plush`, a hyphen-leading value MUST be written in double quotes (`-output "-final.mkv"` instead of `-output : -final.mkv`), which is visually clearer than `:`. In legacy shells (bash/zsh) where quotes are stripped before argv, positional hyphen-leading values still fall back to `:` or `./`. Future shell scripting SHOULD pass structured data instead of relying on text-based string parsing.
 
 [#switch-kinds]
 *Switch values (DECIDED 2026-10-26, Ryan; reverses the earlier `=` rule).* Hyphen switches take their values space-separated, never with `=`, for predictability. `ls -r -depth 5 Z:/code` is the headline example: `-r` is a plain switch, `-depth` is a value switch whose value is `5`, and `Z:/code` is the operand. Because the namespace says `-depth` takes one value and `-r` takes none, nothing is ambiguous.
@@ -198,7 +198,7 @@ Both are written the same way; what matters to the parser is the arity the names
 
 *Help paths (DECIDED 2026-10-26, Ryan).* Help is help-first. The primary mode is shell-level `help <path>` (prohelp), which serves help for every command from the help resources tools ship. Under shell-level help the path tokens are values naming a namespace path: in `help git commit`, `git` and `commit` are values. `<command> help` and `-help` are compatibility paths to the same resource.
 
-_Prohelp today:_ prohelp keeps its `<command> help` and `<command> ?` syntax for now (decided for now, may revisit). `help` as a node already meets CH-2, and shell-level `help <path>` is the primary mode; `?` and the lack of `-help` remain the OSO deviations.
+_Prohelp today:_ prohelp keeps its `<command> help` and `<command> ?` syntax for now (decided for now, may revisit). `help` as a node already meets CH-2, and shell-level `help <path>` is the primary mode; `?` and the lack of `-help` remain the FreeCLI deviations.
 
 [#namespace-separator]
 === Slash namespace separator (decided)
@@ -223,11 +223,11 @@ key           = word                       ; the NS-15 word rule: lower case, di
 . Only the switch token is split. A *value* is never read for `/`: `-output out/final.mkv` has the value `out/final.mkv`.
 . A tool MUST NOT accept the dotted spelling (`-video.codec`) as an alias; the dotted form is not part of the standard.
 
-*Lowering from native records and lists* (open-shell lowers its structured line to this flat argv before it starts a tool, so tools only ever parse flat argv; the schema-first seed has the full table):
+*Lowering from native records and lists* (Plus Shell lowers its structured line to this flat argv before it starts a tool, so tools only ever parse flat argv; the schema-first seed has the full table):
 
 [cols="2,2,2"]
 |===
-| Native (open-shell) | Lowered argv | Status
+| Native (Plus Shell) | Lowered argv | Status
 
 | record `-video {codec: x264, crf: 20}`
 | `-video/codec x264 -video/crf 20`
@@ -291,19 +291,19 @@ So documentation, help and completions MUST show only the long forms (two letter
 *A leading `/` is reserved for paths (DECIDED, Ryan, 2026-12-05).* A token that starts with `/` is a path (or, for a legacy tool, one of its own Windows-style switches). A conforming shell or parser MUST NOT give such a token any other meaning: no built-in command, no language switch, no mode. Real paths win. The earlier idea of a `/en` input-language built-in was considered and dropped for this reason (xref:standard-shell-input-language.adoc#il-not-adopted[Input language, Not adopted]). The infix `/` of this section and a leading `/` are different positions and do not interact: `-video/codec` is a switch with a namespace path; `/video/codec` is a path.
 
 [#double-dash-retired]
-=== The `--` prefix is retired in open-shell native syntax (decided)
+=== The `--` prefix is retired in Plus Shell native syntax (decided)
 
-*Status: DECIDED (Ryan, 2026-12-05).* In open-shell's native (`oso`) syntax there are no `--` tokens: no GNU-style `--long`, no `--x` / `---x` repeated-dash depth or intensity, and no bare `--` end-of-options marker. Scope comes from the schema and from where a token sits, not from how many dashes it has; hyphen-leading values are quoted (`-output "-final.mkv"`, DECIDED 2026-11-29).
+*Status: DECIDED (Ryan, 2026-12-05).* In Plus Shell's native (`oso`) syntax there are no `--` tokens: no GNU-style `--long`, no `--x` / `---x` repeated-dash depth or intensity, and no bare `--` end-of-options marker. Scope comes from the schema and from where a token sits, not from how many dashes it has; hyphen-leading values are quoted (`-output "-final.mkv"`, DECIDED 2026-11-29).
 
 * *Legacy shells are unchanged.* On the legacy path `--long` stays a deprecated alias with the warnings of <<legacy-double-dash>> until its removal date, and a bare `--` may still end options there. Tool libraries keep accepting it with a warning; positional hyphen-leading values still fall back to `:` or `./`.
-* *Effect on the candidates below.* Candidate A (intensity by repeated dashes) and Candidate B (hierarchy by dash depth) both need repeated dashes, so neither applies to native syntax. Candidate B's job is done by records and the `/` form above; intensity is a level value (<<intensity-level>>; the `!` suffix survives only as an optional open-shell shorthand, <<intensity-suffix>>). Whether the legacy text of Candidate B is formally withdrawn, or kept until a prototype of records exists, is OPEN (schema-first seed, D19).
+* *Effect on the candidates below.* Candidate A (intensity by repeated dashes) and Candidate B (hierarchy by dash depth) both need repeated dashes, so neither applies to native syntax. Candidate B's job is done by records and the `/` form above; intensity is a level value (<<intensity-level>>; the `!` suffix survives only as an optional Plus Shell shorthand, <<intensity-suffix>>). Whether the legacy text of Candidate B is formally withdrawn, or kept until a prototype of records exists, is OPEN (schema-first seed, D19).
 * *Considered and rejected, not decided:* modifier tokens spelled `--1` to `--9`, `--low`, `--med`, `--high` and `--0`. They depend on the retired prefix and are not adopted.
 * *DECIDED (Ryan, 2026-12-05):* an intensity *level* is the switch's own value (`-clean 2`, `-clean high`, `-verbose 0`, with a shared level type of 0 to 9 plus `low` / `med` / `high`, 0 meaning off). It replaces repeated-switch and dash-count intensity. See <<intensity-level>>.
 
 [#intensity-level]
 === Intensity is a level value (decided)
 
-*Status: DECIDED (Ryan, 2026-12-05, relayed by D Lang).* A switch's intensity is its own typed value, not a count of dashes, a repeated switch or a suffix character. The value type is a shared, schema-declared `level` type. This REPLACES repeated-switch intensity (`-v -v -v`), hyphen-count intensity (`--x`, `---x`; Candidate A below) and the `!` / `!!` suffix as the intensity mechanism. The `!` / `!!` suffix remains only as an optional open-shell shorthand (<<intensity-suffix>>), marked OPEN as to how it maps onto levels.
+*Status: DECIDED (Ryan, 2026-12-05, relayed by D Lang).* A switch's intensity is its own typed value, not a count of dashes, a repeated switch or a suffix character. The value type is a shared, schema-declared `level` type. This REPLACES repeated-switch intensity (`-v -v -v`), hyphen-count intensity (`--x`, `---x`; Candidate A below) and the `!` / `!!` suffix as the intensity mechanism. The `!` / `!!` suffix remains only as an optional Plus Shell shorthand (<<intensity-suffix>>), marked OPEN as to how it maps onto levels.
 
 [source,abnf]
 ----
@@ -348,7 +348,7 @@ digit        = "0" / "1" / "2" / "3" / "4" / "5" / "6" / "7" / "8" / "9"
 [#legacy-double-dash]
 === `--long` is a deprecated legacy alias (decided)
 
-*Status: Decided (legacy path).* In open-shell native syntax the `--` prefix is retired altogether (<<double-dash-retired>>); this section is the rule for legacy shells and tool libraries. `--long` (GNU style) is a *deprecated legacy alias* of `-long`, scheduled for deletion in the next major revision of the standard. Repeated dashes (`--`, `---`) are reserved for a future meaning (<<reserved-repeated-dash>>), so the alias cannot stay.
+*Status: Decided (legacy path).* In Plus Shell native syntax the `--` prefix is retired altogether (<<double-dash-retired>>); this section is the rule for legacy shells and tool libraries. `--long` (GNU style) is a *deprecated legacy alias* of `-long`, scheduled for deletion in the next major revision of the standard. Repeated dashes (`--`, `---`) are reserved for a future meaning (<<reserved-repeated-dash>>), so the alias cannot stay.
 
 * Until that revision a tool MAY accept `--long` as an alias of `-long`. Documentation, help and examples MUST NOT show it.
 * A conforming CLI framework or library (for example prohelp, or wrappers around arsd.cli) MUST warn at compile or build time when a tool declares a `--` spelling, naming the single-dash replacement.
@@ -364,7 +364,7 @@ warning: '--help' is deprecated and scheduled for deletion in the next major rev
 [#reserved-repeated-dash]
 === Repeated `-` is reserved (OPEN)
 
-*Status: OPEN for legacy shells; retired in open-shell native syntax (DECIDED 2026-12-05, <<double-dash-retired>>).* What `--x` and `---x` will mean on the legacy path is not decided; until then they are reserved, and new tools MUST NOT give them a meaning of their own. The candidates below were written before the retirement and both need repeated dashes, so they do not apply to native syntax.
+*Status: OPEN for legacy shells; retired in Plus Shell native syntax (DECIDED 2026-12-05, <<double-dash-retired>>).* What `--x` and `---x` will mean on the legacy path is not decided; until then they are reserved, and new tools MUST NOT give them a meaning of their own. The candidates below were written before the retirement and both need repeated dashes, so they do not apply to native syntax.
 
 `+` and its repetitions belong to free, non-contextual flags (NS-7). `-` belongs to contextual options, whose meaning depends on the verb and whose position matters (`install -npm <pkgname>`). So whatever repeated `-` comes to mean applies to contextual options only, and does not overlap with `+` levels. Two candidates are open, plus leaving it reserved.
 
@@ -431,11 +431,11 @@ $ install -clean!! ripgrep
 Repeated `-` keeps no meaning.
 
 [#intensity-suffix]
-==== Intensity suffix `!` (optional open-shell shorthand; no `~` fallback)
+==== Intensity suffix `!` (optional Plus Shell shorthand; no `~` fallback)
 
-*Status (amended 2026-12-05):* intensity itself is now a level value (<<intensity-level>>), which works in every shell. The suffix `!` is kept only as an optional open-shell native shorthand (`-clean!!`); how it maps onto levels is OPEN (schema-first seed, D16), and legacy shells and tool libraries do not need it. The rest of this section is about the shorthand and why it is unavailable in some shells. *Earlier decision (Ryan):* `!` is the canonical intensity suffix (`-force!`, `-clean!!`). Ryan: shells that break `!` "need to get on my level, not I on theirs". The hierarchy candidate as a whole stays OPEN; the suffix character does not.
+*Status (amended 2026-12-05):* intensity itself is now a level value (<<intensity-level>>), which works in every shell. The suffix `!` is kept only as an optional Plus Shell native shorthand (`-clean!!`); how it maps onto levels is OPEN (schema-first seed, D16), and legacy shells and tool libraries do not need it. The rest of this section is about the shorthand and why it is unavailable in some shells. *Earlier decision (Ryan):* `!` is the canonical intensity suffix (`-force!`, `-clean!!`). Ryan: shells that break `!` "need to get on my level, not I on theirs". The hierarchy candidate as a whole stays OPEN; the suffix character does not.
 
-* *Non-conforming shells.* Interactive bash and interactive zsh expand `!` (history expansion) by default, so `-clean!!` arrives as `-clean` followed by the previous command line. These shells are NON-CONFORMING for OSO unless history expansion is turned off. The fix, in the rc file:
+* *Non-conforming shells.* Interactive bash and interactive zsh expand `!` (history expansion) by default, so `-clean!!` arrives as `-clean` followed by the previous command line. These shells are NON-CONFORMING for FreeCLI unless history expansion is turned off. The fix, in the rc file:
 +
 [source,bash]
 ----
@@ -449,10 +449,10 @@ set +H                 # same as: set +o histexpand
 unsetopt BANG_HIST
 ----
 +
-A tool cannot change its parent shell, so this is user setup. An OSO installer or setup script MAY add these lines.
+A tool cannot change its parent shell, so this is user setup. A FreeCLI installer or setup script MAY add these lines.
 * *No `~` fallback (DECIDED 2026-12-05, Ryan; reverses 2026-10-26).* There is no official stand-in for `!`. The earlier rule that conforming tools MUST accept `~` with the same meaning as `!` (`-force~`, `-clean~~`), and that docs and help teach `~` on interactive bash and zsh, is reversed. Conforming tools MUST NOT treat a trailing `~` as intensity. A token such as `-clean~` or `-clean~~` is an unknown option (CD-8), and the error SHOULD point at the tool's compatibility/incompatibilities help page (xref:standard-cli-help.adoc#ch-28[CH-28]).
 On shells that mangle `!` (interactive bash and zsh with history expansion on, which is the default; cmd.exe with delayed expansion on), the `!` form is simply not available. Each tool's help MUST explain this on that compatibility page, rather than offering a second official spelling.
-* *Which spelling docs and help teach (amended 2026-12-05).* Documentation, instructions and tool help teach the level value (`-clean 2`) as the portable spelling, and teach `!` only as the optional open-shell shorthand, which is unavailable in interactive bash and zsh unless history expansion is off, and in cmd when delayed expansion is on. They do not teach `~`. Turning history expansion off (`set +H`, `unsetopt BANG_HIST`, above) is how a bash or zsh user becomes conforming and can type `!`.
+* *Which spelling docs and help teach (amended 2026-12-05).* Documentation, instructions and tool help teach the level value (`-clean 2`) as the portable spelling, and teach `!` only as the optional Plus Shell shorthand, which is unavailable in interactive bash and zsh unless history expansion is off, and in cmd when delayed expansion is on. They do not teach `~`. Turning history expansion off (`set +H`, `unsetopt BANG_HIST`, above) is how a bash or zsh user becomes conforming and can type `!`.
 * *No guard against mangled `!` (Decided, Ryan).* "If someone attempts to use the wrong syntax in zsh, they should just see bad output." Tools do not try to detect arguments that history expansion has mangled (`-cleanpython3 ...`), and help carries no extra warning about it beyond the compatibility page (CH-28): the user gets whatever the mangled arguments produce, usually an unknown-option usage error (CD-8). Quoted `'-clean!!'` may reach the tool; that is a shell fact, not a taught official fallback.
 * *Shell companion.* An OPTIONAL companion for interactive bash and zsh may warn, before the line is accepted, that `!` will be mangled and may point at CH-28. It MUST NOT rewrite `!` to `~` (the earlier rewrite is withdrawn). See <<shell-companion>>.
 
@@ -510,7 +510,7 @@ PowerShell's `@` (splatting) and `#` (comment) are special only at the start of 
 
 Ryan: "rewriting is useful, so is the other use-cases. build as much facility as you can into these companions for both". The `!`-to-`~` rewrite those words originally covered is withdrawn as of 2026-12-05; rewriting is no longer a facility this companion should offer for intensity.
 
-This section is OPTIONAL and separate from the library MUSTs above. Tools MUST NOT depend on a companion, and nothing in NS-15 or CLI Dispatch changes when one is installed. The baseline for shells is library-generated completions, `<tool> completions zsh|bash|fish|pwsh` (xref:ROOT:standard-cli-help.adoc#ch-26[CH-26], SHOULD). A shell companion is an optional enhancement for interactive bash and zsh, the two shells that are not OSO certified for `!`. As of 2026-12-05 it MUST NOT rewrite `!` to `~` (the `~` fallback is reversed; see <<intensity-suffix>>). It may warn that `!` will be mangled and point at xref:ROOT:standard-cli-help.adoc#ch-28[CH-28]. It reads the tool's JSON help (xref:ROOT:standard-cli-help.adoc[CH-23] plus the PROVISIONAL xref:ROOT:standard-cli-help.adoc#ch-25[CH-25] additions) and caches it per tool and version.
+This section is OPTIONAL and separate from the library MUSTs above. Tools MUST NOT depend on a companion, and nothing in NS-15 or CLI Dispatch changes when one is installed. The baseline for shells is library-generated completions, `<tool> completions zsh|bash|fish|pwsh` (xref:ROOT:standard-cli-help.adoc#ch-26[CH-26], SHOULD). A shell companion is an optional enhancement for interactive bash and zsh, the two shells that are not FreeCLI certified for `!`. As of 2026-12-05 it MUST NOT rewrite `!` to `~` (the `~` fallback is reversed; see <<intensity-suffix>>). It may warn that `!` will be mangled and point at xref:ROOT:standard-cli-help.adoc#ch-28[CH-28]. It reads the tool's JSON help (xref:ROOT:standard-cli-help.adoc[CH-23] plus the PROVISIONAL xref:ROOT:standard-cli-help.adoc#ch-25[CH-25] additions) and caches it per tool and version.
 
 [cols="1,2,2",options="header"]
 |===

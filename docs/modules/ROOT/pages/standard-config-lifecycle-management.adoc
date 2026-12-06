@@ -81,7 +81,7 @@ Recommended extras: aliases, scopes (`user` / `project` / `global`), value schem
 Indexes SHOULD be published under a stable path in docs (human) and as data next to the binary or package (machine).
 Language-neutral JSON is the interchange default; SDL/KDL mirrors are fine when the ecosystem prefers them.
 
-Reference library: link:https://github.com/openshellorg/config-lifecycle[openshellorg/config-lifecycle].
+Reference library: link:https://github.com/FreeCLI/config-lifecycle[FreeCLI/config-lifecycle].
 
 == Scan and notify
 

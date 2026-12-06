@@ -10,7 +10,7 @@
 Help is the one part of a CLI every user reaches for first.
 A conforming tool answers the usual ways of asking for help, shows a short progressive overview instead of a wall of text, and builds that help from an authored document rather than from strings scattered through its code.
 
-OpenShellOrg help is based on https://github.com/openshellorg/prohelp[prohelp], the progressive help specification and reference library (DUB package `prohelp`, 0.2.3 at the time of writing).
+FreeCLI help is based on https://github.com/FreeCLI/prohelp[prohelp], the progressive help specification and reference library (DUB package `prohelp`, 0.2.3 at the time of writing).
 Prohelp solves help only; argument parsing and dispatch stay with the tool's CLI framework (see xref:prohelp-cli::index.adoc[prohelp-cli] for D with arsd.cli).
 
 The key words MUST, MUST NOT, SHOULD, SHOULD NOT and MAY are to be interpreted as described in https://www.rfc-editor.org/info/bcp14[BCP 14] (RFC 2119, RFC 8174) when, and only when, they appear in all capitals.
@@ -349,7 +349,7 @@ lang-switch      = "-lang" SP code                         ; CH-29, anywhere on 
 | `error: only one help mode is allowed (got 'i' and 'pane')` (CH-16)
 | `2`
 |===
-_Prohelp today:_ as of link:https://github.com/openshellorg/prohelp/releases/tag/v0.3.1[prohelp v0.3.1] (2026-12-05; from its release notes and source), `interceptHelp` recognises `help/<key>` and `-help/<key>` for `i`, `interact`, `interactive`, `pane`, `text` and `json`, and it exits `2` for an unknown help mode, two help modes, an empty mode, `-h/i`, a bad or repeated `-lang` and an unknown topic. `-lang` takes BCP 47, POSIX-style and hyphenless codes, and rejects a codeset or modifier. `-help/json` and `help/json` print the command tree as JSON; the option level detail of CH-25 is not in that JSON yet. A level switch takes its value only if the token is in the declared set (`0` to `9`, `low`, `med`, `high`), so `medium` is an operand. The older `intercept` still compiles and returns true for both outcomes, so older callers keep working. `?:` forms and glued `?i` keys still warn and are served for this release.
+_Prohelp today:_ as of link:https://github.com/FreeCLI/prohelp/releases/tag/v0.3.1[prohelp v0.3.1] (2026-12-05; from its release notes and source), `interceptHelp` recognises `help/<key>` and `-help/<key>` for `i`, `interact`, `interactive`, `pane`, `text` and `json`, and it exits `2` for an unknown help mode, two help modes, an empty mode, `-h/i`, a bad or repeated `-lang` and an unknown topic. `-lang` takes BCP 47, POSIX-style and hyphenless codes, and rejects a codeset or modifier. `-help/json` and `help/json` print the command tree as JSON; the option level detail of CH-25 is not in that JSON yet. A level switch takes its value only if the token is in the declared set (`0` to `9`, `low`, `med`, `high`), so `medium` is an operand. The older `intercept` still compiles and returns true for both outcomes, so older callers keep working. `?:` forms and glued `?i` keys still warn and are served for this release.
 _Prohelp gap:_ the next release removes the `?:` form and rejects glued `?i` keys; the CH-25 level detail for JSON help; and the open points in this section that Ryan has not decided (CH-29 scope, `?` as a trigger).
 
 == Compatibility and incompatibilities
@@ -359,11 +359,11 @@ CH-28:: **DECIDED (Ryan, 2026-12-05).** A conforming tool MUST ship a help page,
 The page MUST say which official spellings are simply unavailable on a given shell, and why, rather than offering a second official spelling as a fallback.
 In particular:
 +
-* Intensity is a level value (`-clean 2`, `-verbose 0`; NS-15, DECIDED 2026-12-05), which needs no special character and reaches the tool unchanged in every shell tested. The `!` / `!!` suffix survives only as an optional open-shell shorthand (NS-15), so a page that shows it MUST say it is open-shell-only in practice: interactive bash and zsh expand `!` by default (history expansion), so unless the user has turned history expansion off (`set +H`, `unsetopt BANG_HIST`) the shorthand is not available there, and the same is true of cmd.exe when delayed expansion is on. There is no `~` fallback (this reverses the 2026-10-26 decision); the portable spelling is the level value.
+* Intensity is a level value (`-clean 2`, `-verbose 0`; NS-15, DECIDED 2026-12-05), which needs no special character and reaches the tool unchanged in every shell tested. The `!` / `!!` suffix survives only as an optional Plus Shell shorthand (NS-15), so a page that shows it MUST say it is Plus Shell-only in practice: interactive bash and zsh expand `!` by default (history expansion), so unless the user has turned history expansion off (`set +H`, `unsetopt BANG_HIST`) the shorthand is not available there, and the same is true of cmd.exe when delayed expansion is on. There is no `~` fallback (this reverses the 2026-10-26 decision); the portable spelling is the level value.
 * The help tokens `?`, `??` and the replaced glued keys such as `?i` (CH-3) are glob characters in bash and zsh. On those shells the unquoted form is not available (it may expand to filenames, vanish under `nullglob`, or error under `nomatch` / `failglob`). The current supported mode form is `help/i` and `-help/i` (CH-27), which is not a glob. Ryan is leaning toward abandoning `?` as a trigger, which would shrink this bullet; `?` is not removed yet.
 * In Git Bash and MSYS2, do not document `-h/i` or any one-letter switch plus `/mode`: those arguments are rewritten before a native tool sees them (measured 2026-12-05: `-h/i` arrived as `-hI:/`). The decided forms `help/i` and `-help/i` arrived unchanged.
 * Dotted names are not used for nested options or help modes. In Windows PowerShell 5.1 and PowerShell 7.7 an unquoted `-video.codec x264` is split into `-video`, `.codec` and `x264` before a native program sees it (measured 2026-12-05, and reproduced by D Lang with `cmd /c echo`). The nested form is `/` (`-video/codec x264`, xref:concept-command-namespace.adoc#namespace-separator[NS-15]); a page or help text that shows a dotted spelling is wrong.
-* If the tool's help or docs show an open-shell native line with a data-flow arrow (an OPEN idea, schema-first seed D14), the page MUST say loudly that arrows are open-shell-only. In bash and zsh an unquoted `+a -> b+` or `+a => b+` is not a token: it is `-` or `=` plus a `>` redirection that silently creates or truncates the file `b` (measured 2026-12-05, bash 5.2.37; `+a <- b+` redirects stdin from a file named `-`). PowerShell passes `+->+` and `+=>+` through as ordinary arguments and rejects `+<-+` as a parse error. The legacy spelling is `|`. A tool MUST NOT show an arrow in a line meant for bash or zsh.
+* If the tool's help or docs show an Plus Shell native line with a data-flow arrow (an OPEN idea, schema-first seed D14), the page MUST say loudly that arrows are Plus Shell-only. In bash and zsh an unquoted `+a -> b+` or `+a => b+` is not a token: it is `-` or `=` plus a `>` redirection that silently creates or truncates the file `b` (measured 2026-12-05, bash 5.2.37; `+a <- b+` redirects stdin from a file named `-`). PowerShell passes `+->+` and `+=>+` through as ordinary arguments and rejects `+<-+` as a parse error. The legacy spelling is `|`. A tool MUST NOT show an arrow in a line meant for bash or zsh.
 +
 The page SHOULD name the spellings that remain available on those shells (for help: `-help`, `help/i`, `-help/i`, and the other CH-1 / CH-2 / CH-27 forms, plus `-lang` where locale is needed).
 Quoted `'?'` or `'-clean!!'` may reach the tool; that is a shell fact, not a taught official fallback.
@@ -375,7 +375,7 @@ Conforming tools MUST NOT accept `~` as an intensity stand-in. A token that look
 | Section | Content (the page MUST contain all of them, in this order)
 
 | Verified on
-| The date and the exact shell versions the page was checked on (for example `bash 5.2.37`, `Windows PowerShell 5.1.26100`, `PowerShell 7.7.0`, `Git Bash MSYS 3.6.10`, `cmd`, `zsh`, `fish`, `open-shell`), and which rows were measured and which come from shell documentation.
+| The date and the exact shell versions the page was checked on (for example `bash 5.2.37`, `Windows PowerShell 5.1.26100`, `PowerShell 7.7.0`, `Git Bash MSYS 3.6.10`, `cmd`, `zsh`, `fish`, `plush`), and which rows were measured and which come from shell documentation.
 | Unavailable spellings
 | A table, one row per official spelling that a shell mangles: the spelling, the shell, what happens, and the official spelling that works there. No row offers a second official spelling for the same thing; the answer is "not available on this shell" or an already-official form.
 | Always works
@@ -385,7 +385,7 @@ Conforming tools MUST NOT accept `~` as an intensity stand-in. A token that look
 | Legacy lowering
 | How the native form of records, lists and help modes appears on a legacy shell (`-video/codec x264`, repeated options, `help/i`), and that one-letter switches take no `/key`.
 | Arrows
-| Only when the tool documents open-shell native lines: the arrow warning of CH-28.
+| Only when the tool documents Plus Shell native lines: the arrow warning of CH-28.
 |===
 
 The page SHOULD be a top-level help section named `compatibility`, so it is reachable as `<tool> help compatibility` and `<tool> -help compatibility` (section name PROPOSED). It is requested help: stdout, exit `0` (CH-17). A usage error about a mangled spelling (`-clean~`, `-h/i`, `help/de`) SHOULD end with `see: <tool> help compatibility`.
@@ -428,7 +428,7 @@ The page SHOULD be a top-level help section named `compatibility`, so it is reac
 | `+a -> b+`, `+a => b+`
 | bash, zsh
 | `>` redirection: silently creates or truncates `b` (measured).
-| open-shell only; not available in legacy shells
+| Plus Shell (`plush`) only; not available in legacy shells
 |===
 
 == Output language (`-lang`)
@@ -556,7 +556,7 @@ _Prohelp today:_ `intercept` is the documented one-line integration; the C-compa
 
 CH-14:: A project's CI MUST run `prohelp check --strict` (prohelp's current, legacy GNU-style spelling) against the shipped help document, so empty or over-budget help cannot ship.
 +
-_Prohelp today:_ `prohelp check --strict` fails the process on findings; the reusable workflow `openshellorg/prohelp/.github/workflows/check-schema.yml` runs it (pin a release tag rather than `@main`).
+_Prohelp today:_ `prohelp check --strict` fails the process on findings; the reusable workflow `FreeCLI/prohelp/.github/workflows/check-schema.yml` runs it (pin a release tag rather than `@main`).
 
 == Subcommand help
 
@@ -609,7 +609,7 @@ The field names are a public interface (CO-13).
 _Prohelp gap:_ prohelp has no JSON output. Until it does, this rule is *provisional*: a tool is not marked non-conforming for missing it, and the field set above is the requirement for prohelp to implement.
 
 [[ch-25]]
-CH-25 (PROVISIONAL):: The JSON help of CH-23 SHOULD describe options precisely enough for shell tooling. Each option object carries `name`, `aliases`, `summary`, and when they apply: `levels` (an array whose entry _i_ is the meaning of the option at the _i_-th declared level; with the DECIDED level-as-value rule, 2026-12-05, the entries are keyed by the level value, `-clean 1`, `-clean 2`, `-clean high`, and a `level` switch also carries `"type": "level"` and its accepted `values`; the older `!`-count reading applies only to the optional open-shell shorthand), `operand` (`name`, `type` one of `path`, `file`, `dir`, `string`, `int`, `enum`, and `values` for `enum`) and `children` (options one dash deeper under the NS-15 hierarchy candidate, nested to any depth). Each command carries `operands` with the same `name`/`type`/`values` shape, options that apply everywhere go in `global_options`, and the document carries the tool `version` so consumers can cache it per version. Provisional until the repeated-dash question (NS-15) is decided and prohelp emits it.
+CH-25 (PROVISIONAL):: The JSON help of CH-23 SHOULD describe options precisely enough for shell tooling. Each option object carries `name`, `aliases`, `summary`, and when they apply: `levels` (an array whose entry _i_ is the meaning of the option at the _i_-th declared level; with the DECIDED level-as-value rule, 2026-12-05, the entries are keyed by the level value, `-clean 1`, `-clean 2`, `-clean high`, and a `level` switch also carries `"type": "level"` and its accepted `values`; the older `!`-count reading applies only to the optional Plus Shell shorthand), `operand` (`name`, `type` one of `path`, `file`, `dir`, `string`, `int`, `enum`, and `values` for `enum`) and `children` (options one dash deeper under the NS-15 hierarchy candidate, nested to any depth). Each command carries `operands` with the same `name`/`type`/`values` shape, options that apply everywhere go in `global_options`, and the document carries the tool `version` so consumers can cache it per version. Provisional until the repeated-dash question (NS-15) is decided and prohelp emits it.
 
 [[ch-26]]
 CH-26:: A tool SHOULD generate shell completions from the same help source: `<tool> completions zsh|bash|fish|pwsh` prints a completion script for that shell on stdout. This is the baseline. An OPTIONAL shell companion (xref:ROOT:concept-command-namespace.adoc#shell-companion[NS-15 shell companion]) may add more on top for interactive bash and zsh, but a tool MUST NOT depend on one.
@@ -625,7 +625,7 @@ _Prohelp gap:_ prohelp has no did-you-mean for commands or help paths; tools sup
 == Requirements for prohelp to add
 
 This standard requires these behaviours, which prohelp 0.2.3 does not yet provide.
-Each belongs in `openshellorg/prohelp` (or prohelp-cli where noted); until then the tool provides them.
+Each belongs in `FreeCLI/prohelp` (or prohelp-cli where noted); until then the tool provides them.
 
 . *Status from `intercept`* (CH-16, CH-18): return a result or exit code instead of `bool`, so help success exits `0` and errors exit non-zero.
 . *Unknown help path is a usage error* (CH-16): message on stderr, did-you-mean over section names, exit `2`.

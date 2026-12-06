@@ -1,12 +1,13 @@
 = Ecosystem
-:description: How OpenShellOrg documentation on this hub is partitioned.
+:description: How FreeCLI documentation on this hub is partitioned.
 
-The docs site is a small set of overlapping partitions: this hub (*open-shell-org*), *shell-architecture*, the shared *tools* component for installable OSO CLIs and libraries, and external cousins (PlayTime, DevCentr, desktop products) that are linked but not assembled here.
+The docs site is a small set of overlapping partitions: this hub (*freecli*), *shell-architecture*, the shared *tools* component for installable FreeCLI CLIs and libraries, and external cousins (PlayTime, DevCentr, desktop products) that are linked but not assembled here.
 
 == Standards and explanation
 
-* xref:open-shell-org::index.adoc[open-shell-org] — SOS certification and this hub
+* xref:freecli::index.adoc[freecli] — SOS certification and this hub
 * xref:shell-architecture::index.adoc[shell-architecture] — structured-shell thesis and layers
+* xref:shell-architecture::plush.adoc[Plus Shell] — reference shell (`plush`)
 * xref:shell-architecture::entrypoint-dispatch.adoc[Entrypoint Dispatch] — auto-install + re-exec at the shell boundary
 * xref:shell-architecture::tool-run-diagnostics.adoc[Tool runs and diagnostics] — compilers as structured runs (bus + daemon + embed library)
 * xref:shell-architecture::command-channels.adoc[Command channels] — per-command stdout/stderr switcher
@@ -23,14 +24,14 @@ link:https://github.com/AMDphreak/connectome-fs[connectome-fs] owns node/edition
 
 == Tools
 
-Installable OSO CLIs and companion libraries documented on this hub share one Antora component (`tools`). Landing page: xref:tools::index.adoc[Tools].
+Installable FreeCLI CLIs and companion libraries documented on this hub share one Antora component (`tools`). Landing page: xref:tools::index.adoc[Tools].
 
 === Companion libraries
 
 * xref:tools:nu-require:index.adoc[nu-require] — require / relaunch under Nushell
 * xref:tools:nu-emit:index.adoc[nu-emit] — emit structured JSONL rows from C
 * xref:tools:project-map:index.adoc[project-map] — project-type + file-role classification; grouped directory listing (not a PATH `ls` replacement)
-* https://github.com/openshellorg/config-lifecycle[config-lifecycle] — classify / match / alert for config keys (`active` / `deprecated` / `expired` / `unknown`); never drop expired detection — xref:standard-config-lifecycle-management.adoc[Config Lifecycle Management]
+* https://github.com/FreeCLI/config-lifecycle[config-lifecycle] — classify / match / alert for config keys (`active` / `deprecated` / `expired` / `unknown`); never drop expired detection — xref:standard-config-lifecycle-management.adoc[Config Lifecycle Management]
 
 === Orientation and help
 
@@ -44,11 +45,11 @@ Installable OSO CLIs and companion libraries documented on this hub share one An
 
 Spec and ownership live in shell-architecture:
 
-* xref:shell-architecture::shell-host-and-env-refresh.adoc[env-refresh + terminal fork] — Nu-first `env-refresh` CLI (planned) and https://github.com/openshellorg/terminal[`openshellorg/terminal`] (fork of Windows Terminal) with per-tab env health + Fix/Insert desync bar; DevCentr prefers these when installed
+* xref:shell-architecture::shell-host-and-env-refresh.adoc[env-refresh + terminal fork] — Nu-first `env-refresh` CLI (planned) and https://github.com/FreeCLI/terminal[FreeCLI/terminal] (fork of Windows Terminal) with per-tab env health + Fix/Insert desync bar; DevCentr prefers these when installed
 
 == Cousin products (outside this hub)
 
-* https://github.com/Desktop-Tooling/grammaton-ui-shell[Grammaton UI Shell] — Desktop-Tooling UI shell on an Erlang-style actor runtime (not an OpenShellOrg Tools member)
+* https://github.com/Desktop-Tooling/grammaton-ui-shell[Grammaton UI Shell] — Desktop-Tooling UI shell on an Erlang-style actor runtime (not a FreeCLI Tools member)
 
 == PlayTime (cousin, not a component here)
 
@@ -71,4 +72,4 @@ Aligned, not merged — practitioner orchestration + Toolchain Management:
 
 == Org site
 
-https://openshellorg.github.io/[openshellorg.github.io] — landing page (not an Antora component)
+https://openshellorg.github.io/[openshellorg.github.io] — landing page (not an Antora component; migrates to freecli.org)

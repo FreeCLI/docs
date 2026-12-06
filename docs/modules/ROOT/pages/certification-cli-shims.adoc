@@ -1,6 +1,6 @@
 = CLI Shims conformance
 :navtitle: CLI Shims Conformance
-:description: Conformance levels, automated compliance self-test matrix, and verification steps for apps, installer builders, and package managers adopting OpenShellOrg CLI Shims (SH-n).
+:description: Conformance levels, automated compliance self-test matrix, and verification steps for apps, installer builders, and package managers adopting FreeCLI CLI Shims (SH-n).
 :page-audience: CLI maintainers, installer-builder authors, package-manager maintainers, reviewers
 :page-usage-context: When verifying that an installer, shim dispatcher, or package manager conforms to standard-cli-shims (SH-1 to SH-16)
 :page-orig-author: Ryan Johnson

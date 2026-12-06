@@ -8,7 +8,7 @@ The *SOS* acronym serves as a mnemonic for the industry's "distress signal" rega
 Depending on the context, SOS represents:
 
 * *Officially*: Standardized Operations Syntax (The Specification) or *Standard Operating Syntax* (Alternate Official)
-* *The Movement*: *Save Our Syntax* (The OSO Initiative)
+* *The Movement*: *Save Our Syntax* (The FreeCLI Initiative)
 * *Technical*: *Standard Operating Shell-syntax*
 * *Informally*: Standard Operator Syntax, Sensible Operation Syntax, *Simple Operation Syntax*, or *Same Old Syntax*
 

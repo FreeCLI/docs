@@ -1,14 +1,14 @@
 = Input language and the `lang` command
 :description: How a conforming shell lets the user type its command words in another language: the `lang` command (alias `L`), region narrowing, the preamble indicator, clicking, the numbered-menu fallback, line preservation, accepted code forms, and how input language differs from the `-lang` output language.
 :page-audience: Shell implementers, prohelp and shell-companion maintainers, localizers
-:page-usage-context: When implementing or reviewing how open-shell switches the language its command words are typed in, or when deciding what a localization pack may map
+:page-usage-context: When implementing or reviewing how Plus Shell (`plush`) switches the language its command words are typed in, or when deciding what a localization pack may map
 :page-orig-author: Grok Bot on behalf of Ryan Johnson
 :page-orig-author-github: AMDphreak
 :page-last-author: Grok Bot on behalf of Ryan Johnson
 :page-last-author-github: AMDphreak
-:os-release: https://github.com/openshellorg/open-shell/releases/tag/v0.2.1
-:os-release-020: https://github.com/openshellorg/open-shell/releases/tag/v0.2.0
-:os-tag: https://github.com/openshellorg/open-shell/blob/v0.2.1
+:os-release: https://github.com/FreeCLI/plush/releases/tag/v0.2.1
+:os-release-020: https://github.com/FreeCLI/plush/releases/tag/v0.2.0
+:os-tag: https://github.com/FreeCLI/plush/blob/v0.2.1
 
 A command word such as `help` does not travel to other languages.
 This page specifies how a shell lets one user type its command words in their own language, how the user switches that language, and how the switch is shown.
@@ -17,7 +17,7 @@ It is not about *output*, which is the language a tool answers in (the `-lang` s
 
 The key words MUST, MUST NOT, SHOULD, SHOULD NOT and MAY are to be interpreted as described in https://www.rfc-editor.org/info/bcp14[BCP 14] (RFC 2119, RFC 8174) when, and only when, they appear in all capitals.
 Requirement ids (`IL-n`) are stable: an id is never reused or renumbered.
-The requirements apply to a *conforming shell*. Today that means open-shell's native `oso` mode; they do not apply to tools, and legacy shells cannot implement them (<<il-legacy>>).
+The requirements apply to a *conforming shell*. Today that means Plus Shell's native `oso` mode; they do not apply to tools, and legacy shells cannot implement them (<<il-legacy>>).
 
 .Status labels
 [NOTE]
@@ -169,7 +169,7 @@ Every region keyword MUST pass the collision check in IL-4. Measured 2026-12-05 
 == The preamble indicator
 
 [[il-7]]
-IL-7:: **DECIDED.** The shell preamble (the line or lines the shell prints above the command line, the composition block of the open-shell UI) MUST show the current input language as the globe emoji U+1F310 (🌐), one space, and the canonical BCP 47 code:
+IL-7:: **DECIDED.** The shell preamble (the line or lines the shell prints above the command line, the composition block of the Plus Shell UI) MUST show the current input language as the globe emoji U+1F310 (🌐), one space, and the canonical BCP 47 code:
 +
 [source,abnf]
 ----
@@ -180,7 +180,7 @@ preamble-lang = %x1F310 SP code        ; 🌐 en-US
 * The indicator MUST NOT be written `L=en`, `LANG=en`, or in any other `NAME=value` form, because it reads as a bash variable assignment.
 * The indicator MUST appear on every prompt, including the first, and MUST reflect a change immediately after `lang` runs.
 +
-A terminal that cannot draw U+1F310 needs an ASCII indicator. Whether the shell detects that, and what the plain-text form is, is **OPEN**. open-shell v0.2.0 prints `[code]` (for example `[en-US]`) there; whether `[code]` stays the plain-text globe fallback is **OPEN**.
+A terminal that cannot draw U+1F310 needs an ASCII indicator. Whether the shell detects that, and what the plain-text form is, is **OPEN**. open-shell v0.2.0 (Plus Shell; release binaries still named `open-shell`) prints `[code]` (for example `[en-US]`) there; whether `[code]` stays the plain-text globe fallback is **OPEN**.
 
 == Clicking the indicator (OSC 8)
 
@@ -308,16 +308,16 @@ The rule that replaced it is in xref:concept-command-namespace.adoc#namespace-se
 
 == Implementation status (2026-12-05)
 
-* link:{os-release}[open-shell v0.2.1] (2026-12-05) is the current release; it fixes the Windows Terminal icon (see the icon section; its release notes are empty). The input-language behaviour described next was released in link:{os-release-020}[open-shell v0.2.0]: help for the shell and for `lang` comes from prohelp 0.3.1, and `-h` and `--help` still open help. The input-language command follows this page: the globe and code, a numbered list, and `oso-lang` links where the terminal can draw the globe (the v0.2.0 release notes).
-* link:https://github.com/openshellorg/prohelp/releases/tag/v0.3.1[prohelp v0.3.1]: aligns prohelp with xref:standard-cli-help.adoc#ch-27[CH-27], xref:standard-cli-help.adoc#ch-28[CH-28] and xref:standard-cli-help.adoc#ch-29[CH-29].
+* link:{os-release}[open-shell v0.2.1] (2026-12-05) is the current release; it fixes the Windows Terminal icon (see the icon section; its release notes are empty). The input-language behaviour described next was released in link:{os-release-020}[open-shell v0.2.0 (Plus Shell; release binaries still named `open-shell`)]: help for the shell and for `lang` comes from prohelp 0.3.1, and `-h` and `--help` still open help. The input-language command follows this page: the globe and code, a numbered list, and `oso-lang` links where the terminal can draw the globe (the v0.2.0 release notes).
+* link:https://github.com/FreeCLI/prohelp/releases/tag/v0.3.1[prohelp v0.3.1]: aligns prohelp with xref:standard-cli-help.adoc#ch-27[CH-27], xref:standard-cli-help.adoc#ch-28[CH-28] and xref:standard-cli-help.adoc#ch-29[CH-29].
 * link:https://github.com/dlang-supplemental/langcodes/releases/tag/v0.1.1[langcodes v0.1.1] (new): BCP 47 language tags, normalization and hyphenless collision checks for D (IL-3, IL-4).
-* link:https://github.com/openshellorg/command-namespace/commit/f5202f5782605d3db1eedc5b310a95a7068b33f6[command-namespace `main` at `f5202f5`]: the CI macOS job runs on `macos-latest` (GitHub no longer accepts the `macos-14` label).
+* link:https://github.com/FreeCLI/command-namespace/commit/f5202f5782605d3db1eedc5b310a95a7068b33f6[command-namespace `main` at `f5202f5`]: the CI macOS job runs on `macos-latest` (GitHub no longer accepts the `macos-14` label).
 == Open questions
 
 * The exact region and subregion list and each language's membership (IL-6).
-* Where `tr-TR` goes in the region list, and what to do with the big Other group (IL-6). Raised by the open-shell v0.2.0 implementation.
-* How a click is routed back to the shell in terminals that hand OSC 8 targets to the OS (IL-8). open-shell v0.2.0 emits `oso-lang` links where the terminal can draw the globe; how an OSC 8 click returns to the shell is still open.
-* The plain-text form of the indicator, and how the shell detects a terminal without the globe (IL-7). Whether `[code]`, which open-shell v0.2.0 prints, stays the plain-text globe fallback.
+* Where `tr-TR` goes in the region list, and what to do with the big Other group (IL-6). Raised by the open-shell v0.2.0 (Plus Shell; release binaries still named `open-shell`) implementation.
+* How a click is routed back to the shell in terminals that hand OSC 8 targets to the OS (IL-8). open-shell v0.2.0 (Plus Shell; release binaries still named `open-shell`) emits `oso-lang` links where the terminal can draw the globe; how an OSC 8 click returns to the shell is still open.
+* The plain-text form of the indicator, and how the shell detects a terminal without the globe (IL-7). Whether `[code]`, which open-shell v0.2.0 (Plus Shell; release binaries still named `open-shell`) prints, stays the plain-text globe fallback.
 * Whether `lang <code>` persists beyond the session (IL-12), and in particular whether it persists to the user config.
 * Which tokens are localizable (IL-13).
 * Whether a click-run `lang` is added to history, and what the restored buffer does with words of the previous language (IL-10).
@@ -344,11 +344,11 @@ The rule that replaced it is in xref:concept-command-namespace.adoc#namespace-se
 [[il-icon]]
 == Shell icon
 
-*Status: shipped.* The icon first shipped in link:{os-release-020}[open-shell v0.2.0]; link:{os-release}[open-shell v0.2.1] (2026-12-05) fixes the Windows Terminal packaging, so this page links v0.2.1. Every file below is in the open-shell repository, and the links point at the `v0.2.1` tag so they do not move when `main` changes. The v0.1.0 tag has no release assets, v0.1.1 is superseded, and at v0.2.0 the Terminal fragment folder did not yet hold the `.ico`. The names and file names here are the shell's current ones; a rename is under discussion and nothing is decided, so this page describes the shipped state as it is. Every path below was checked against the tag on 2026-12-05.
+*Status: shipped.* The icon first shipped in link:{os-release-020}[open-shell v0.2.0 (Plus Shell; release binaries still named `open-shell`)]; link:{os-release}[open-shell v0.2.1] (2026-12-05) fixes the Windows Terminal packaging, so this page links v0.2.1. Every file below is in the https://github.com/FreeCLI/plush[plush] repository (formerly `open-shell`), and the links point at the `v0.2.1` tag so they do not move when `main` changes. The v0.1.0 tag has no release assets, v0.1.1 is superseded, and at v0.2.0 the Terminal fragment folder did not yet hold the `.ico`. Release assets and paths still use the `open-shell` name until a rename release ships; this page documents the shipped v0.2.x layout. Every path below was checked against the tag on 2026-12-05.
 
 The drawing is a rounded dark tile (a vertical gradient from `#12233A` to `#0B1526`) carrying two nested crescents (a cyan gradient from `#00D2FF` to `#009DD8`, and a darker teal, `#0486A8`), a light chevron prompt (`#F4F7FB` to `#DCE5F0`) and a red block cursor (`#FF3131`).
 
-.Icon assets in open-shell v0.2.1
+.Icon assets in open-shell v0.2.1 (Plus Shell)
 [cols="2,3,5"]
 |===
 |Asset |File at the tag |What it is for
@@ -386,7 +386,7 @@ link:{os-tag}/assets/png/open-shell-512.png[512]
 
 |Windows Terminal profile
 |link:{os-tag}/packaging/windows-terminal/open-shell.json[`packaging/windows-terminal/open-shell.json`]
-|A profile fragment that adds an "Open Shell" profile with the icon (see below).
+|A profile fragment that adds a profile named "Open Shell" in the shipped JSON (Plus Shell; release files keep the `open-shell` name until the rename release) with the icon (see below).
 
 |Terminal fragment icon
 |link:{os-tag}/packaging/windows-terminal/open-shell.ico[`packaging/windows-terminal/open-shell.ico`]
@@ -421,9 +421,9 @@ link:{os-tag}/assets/png/open-shell-512.png[512]
 The `icon` value is a bare file name, which names the `open-shell.ico` beside the JSON. Since link:{os-release}[v0.2.1] the `packaging/windows-terminal/` folder ships both files, so nothing has to be copied by hand. `assets/open-shell.ico` stays the source of truth: `tools/sync-fragment-icon.ps1` copies it into the folder, and the CI step "Fragment icon matches assets" (`cmp -s` on the two files) fails the build if they differ. There are two ways to install it:
 
 * *From the release.* Download `open-shell-windows-terminal-fragment.zip` from link:{os-release}[v0.2.1]. It holds `open-shell.json` and `open-shell.ico` at its root. Put both files together in a folder of their own under the Windows Terminal Fragments folder.
-* *From a checkout.* Run `tools/install-windows-terminal-fragment.ps1`. It syncs the icon, then copies both files into `%LOCALAPPDATA%\Microsoft\Windows Terminal\Fragments\OpenShellOrg\`. The script is not in the zip: it finds the files relative to its own location in the repository.
+* *From a checkout.* Run `tools/install-windows-terminal-fragment.ps1`. It syncs the icon, then copies both files into `%LOCALAPPDATA%\Microsoft\Windows Terminal\Fragments\OpenShellOrg\` (fragment folder name in the v0.2.1 script; Plus Shell). The script is not in the zip: it finds the files relative to its own location in the repository.
 == See also
 
 * xref:standard-cli-help.adoc#ch-29[CH-29, the `-lang` output-language switch], xref:standard-cli-help.adoc#ch-27[CH-27, help modes], xref:standard-cli-help.adoc#ch-28[CH-28, compatibility page]
 * xref:concept-command-namespace.adoc#namespace-separator[NS-15, the slash namespace separator]
-* link:https://github.com/openshellorg/project-plans/blob/main/seeds/2026-12-05%20-%20schema-first-cli-syntax.md[Schema-first CLI syntax seed] (design record, decision 20)
+* link:https://github.com/FreeCLI/project-plans/blob/main/seeds/2026-12-05%20-%20schema-first-cli-syntax.md[Schema-first CLI syntax seed] (design record, decision 20)

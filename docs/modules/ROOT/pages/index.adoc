@@ -1,9 +1,9 @@
-= Open Shell Organization
+= FreeCLI
 :description: Standards and tooling for better shells and CLIs.
 
-image::logo.svg[OpenShellOrg,width=160]
+image::logo.svg[FreeCLI,width=160]
 
-The *Open Shell Organization* (OSO) improves shells and CLIs through *standards, certification, and companion tooling*.
+*FreeCLI* improves shells and CLIs through *standards, certification, and companion tooling*.
 
 == Mission
 
@@ -19,3 +19,4 @@ Read more: xref:philosophy.adoc[Philosophy].
 * xref:ecosystem.adoc[Ecosystem] — hub, architecture, Tools, and external cousins
 * xref:standard-intro.adoc[SOS Introduction] — start the standard
 * xref:shell-architecture::index.adoc[shell-architecture] — structured-shell thesis
+* xref:shell-architecture::plush.adoc[Plus Shell] — FreeCLI reference shell (`plush`)

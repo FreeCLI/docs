@@ -63,9 +63,9 @@ style: resolver (install)
 choose 1-3, or rerun with a qualified name (e.g. ix install winget:BurntSushi.ripgrep.MSVC):
 ----
 
-== Prior art in OpenShellOrg
+== Prior art in FreeCLI
 
-No OpenShellOrg repository yet describes a universal `install <anything>` tool.
+No FreeCLI repository yet describes a universal `install <anything>` tool.
 The closest existing idea is xref:tools:nu-require:install-offer.adoc[nu-require Install Offer], a one-shot install hint (`winget` / `brew` / docs) when Nushell is missing, which already follows CS-4 in spirit: fail loudly rather than degrade silently.
 The essay link:https://devcentr.org/news/2026-08-13-intents-not-shell-translation[Intents, not shell translation] (linked from xref:ecosystem.adoc[Ecosystem]) is related background on intent-level commands.
 

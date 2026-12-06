@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 390" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="shim-title shim-desc">
-  <title id="shim-title">OpenShellOrg CLI Shim Registration Architecture</title>
-  <desc id="shim-desc">Comparison of legacy per-app PATH pollution hitting Windows 4094-character truncation versus O(1) OpenShellOrg CLI shim registration in a single canonical bin directory using a signed static launcher stub and KDL target manifests.</desc>
+  <title id="shim-title">FreeCLI CLI Shim Registration Architecture</title>
+  <desc id="shim-desc">Comparison of legacy per-app PATH pollution hitting Windows 4094-character truncation versus O(1) FreeCLI CLI shim registration in a single canonical bin directory using a signed static launcher stub and KDL target manifests.</desc>
   <style>
     :root {
       --themed-svg-osh-canvas: #ffffff;
@@ -71,7 +71,7 @@
   <text x="640" y="95" font-size="11" class="mono" fill="var(--themed-svg-osh-text-primary, #1f2328)">shell32!BuildEnvironmentPath</text>
   <text x="640" y="111" font-size="11" fill="var(--themed-svg-osh-text-muted, #59636e)">Drops entire User PATH at 4,095 ch</text>
 
-  <!-- Bottom Band: OpenShellOrg SH-n Standard -->
+  <!-- Bottom Band: FreeCLI SH-n Standard -->
   <rect x="20" y="158" width="840" height="214" rx="8" fill="var(--themed-svg-osh-surface-primary, #f6f8fa)" stroke="var(--themed-svg-osh-status-success, #1a7f37)" stroke-width="1.5" />
   <text x="36" y="182" font-size="13" font-weight="700" fill="var(--themed-svg-osh-status-success, #1a7f37)">OPENSHELLORG CLI SHIMS (SH-n) — O(1) CONSTANT PATH</text>
 
