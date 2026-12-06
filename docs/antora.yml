@@ -1,5 +1,5 @@
-name: open-shell-org
-title: OpenShellOrg
+name: freecli
+title: FreeCLI
 version: ~
 start_page: ROOT:index.adoc
 nav:

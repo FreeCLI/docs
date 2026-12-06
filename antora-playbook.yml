@@ -1,20 +1,20 @@
-# OpenShellOrg Docs — CI/production (Facto stack + OSO hub sources)
+# FreeCLI Docs — CI/production (Facto stack + FreeCLI hub sources)
 # Local clones: facto-stack registers antora-local-content-sources (auto off in CI).
 site:
-  title: OpenShellOrg Docs
+  title: FreeCLI Docs
   url: https://docs.opensh.org
   robots: |
     User-agent: *
     Allow: /
     Sitemap: https://docs.opensh.org/sitemap.xml
-  start_page: open-shell-org::index.adoc
+  start_page: freecli::index.adoc
   keys:
     header_logo: logo.svg
-    site_home_url: https://opensh.org
-    site_home_label: OpenShellOrg home
-    schema_org_name: OpenShellOrg
-    schema_org_url: https://opensh.org
-    header_doc_title: OpenShellOrg Docs
+    site_home_url: https://freecli.org
+    site_home_label: FreeCLI home
+    schema_org_name: FreeCLI
+    schema_org_url: https://freecli.org
+    header_doc_title: FreeCLI Docs
     nav_typology_diataxis: 'true'
     # Valentus 4.3+: breadcrumb component dropdown lists only site-nav-tree roots (+ current).
     valentus_bc_components: site-nav-tree
@@ -33,11 +33,11 @@ antora:
       siteNavTree:
         enabled: true
         include:
-          - open-shell-org
+          - freecli
           - shell-architecture
           - tools
         order:
-          - open-shell-org
+          - freecli
           - shell-architecture
           - tools
       linkValidator:
@@ -48,7 +48,7 @@ antora:
         reportEmail: openshell@devcentr.org
         failOnUnresolved: false
       pageContextAntora:
-        component: open-shell-org
+        component: freecli
         path: keywords
       softNavPageToc:
         injectScript: false
@@ -61,7 +61,7 @@ antora:
       asciidocAttributes:
         page-context-author-label: username
         page-context-author-avatar: without-icon
-        page-context-keyword-base: '/open-shell-org/keywords'
+        page-context-keyword-base: '/freecli/keywords'
         mermaid-client: ''
         mermaid-client-mode: client
 
@@ -74,47 +74,47 @@ content:
     - url: ./
       branches: HEAD
       start_path: docs-tools
-    - url: https://github.com/openshellorg/shell-architecture.git
+    - url: https://github.com/FreeCLI/shell-architecture.git
       branches: [main]
       start_path: docs
     # Tools members (migrate antora.yml to name: tools + modules/<id>/ in each repo).
-    - url: https://github.com/openshellorg/nu-emit.git
+    - url: https://github.com/FreeCLI/nu-emit.git
       branches: [main]
       start_path: docs
-    - url: https://github.com/openshellorg/command-namespace.git
+    - url: https://github.com/FreeCLI/command-namespace.git
       branches: [main]
       start_path: docs
-    - url: https://github.com/openshellorg/name.git
+    - url: https://github.com/FreeCLI/name.git
       branches: [main]
       start_path: docs
-    - url: https://github.com/openshellorg/install.git
+    - url: https://github.com/FreeCLI/install.git
       branches: [main]
       start_path: docs
-    - url: https://github.com/openshellorg/versions.git
+    - url: https://github.com/FreeCLI/versions.git
       branches: [main]
       start_path: docs
-    - url: https://github.com/openshellorg/isolate.git
+    - url: https://github.com/FreeCLI/isolate.git
       branches: [main]
       start_path: docs
-    - url: https://github.com/openshellorg/nu-require.git
+    - url: https://github.com/FreeCLI/nu-require.git
       branches: [main]
       start_path: docs
-    - url: https://github.com/openshellorg/about.git
+    - url: https://github.com/FreeCLI/about.git
       branches: [main]
       start_path: docs
-    - url: https://github.com/openshellorg/info.git
+    - url: https://github.com/FreeCLI/info.git
       branches: [main]
       start_path: docs
-    - url: https://github.com/openshellorg/prohelp.git
+    - url: https://github.com/FreeCLI/prohelp.git
       branches: [main]
       start_path: docs
-    - url: https://github.com/openshellorg/prohelp-cli.git
+    - url: https://github.com/FreeCLI/prohelp-cli.git
       branches: [main]
       start_path: docs
-    - url: https://github.com/openshellorg/project-map.git
+    - url: https://github.com/FreeCLI/project-map.git
       branches: [main]
       start_path: docs
-    - url: https://github.com/openshellorg/terminal-gui-prompts.git
+    - url: https://github.com/FreeCLI/terminal-gui-prompts.git
       branches: [main]
       start_path: docs
 
