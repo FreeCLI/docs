@@ -6,9 +6,11 @@
 :page-orig-author-github: AMDphreak
 :page-last-author: Grok Bot on behalf of Ryan Johnson
 :page-last-author-github: AMDphreak
-:os-release: https://github.com/FreeCLI/plush/releases/tag/v0.2.1
+:os-release: https://github.com/FreeCLI/plush/releases/tag/v0.3.1
+:os-release-030: https://github.com/FreeCLI/plush/releases/tag/v0.3.0
+:os-release-021: https://github.com/FreeCLI/plush/releases/tag/v0.2.1
 :os-release-020: https://github.com/FreeCLI/plush/releases/tag/v0.2.0
-:os-tag: https://github.com/FreeCLI/plush/blob/v0.2.1
+:os-tag: https://github.com/FreeCLI/plush/blob/v0.3.1
 
 A command word such as `help` does not travel to other languages.
 This page specifies how a shell lets one user type its command words in their own language, how the user switches that language, and how the switch is shown.
@@ -180,7 +182,7 @@ preamble-lang = %x1F310 SP code        ; 🌐 en-US
 * The indicator MUST NOT be written `L=en`, `LANG=en`, or in any other `NAME=value` form, because it reads as a bash variable assignment.
 * The indicator MUST appear on every prompt, including the first, and MUST reflect a change immediately after `lang` runs.
 +
-A terminal that cannot draw U+1F310 needs an ASCII indicator. Whether the shell detects that, and what the plain-text form is, is **OPEN**. open-shell v0.2.0 (Plus Shell; release binaries still named `open-shell`) prints `[code]` (for example `[en-US]`) there; whether `[code]` stays the plain-text globe fallback is **OPEN**.
+A terminal that cannot draw U+1F310 needs an ASCII indicator. Whether the shell detects that, and what the plain-text form is, is **OPEN**. open-shell v0.2.0 prints `[code]` (for example `[en-US]`) there; whether `[code]` stays the plain-text globe fallback is **OPEN**.
 
 == Clicking the indicator (OSC 8)
 
@@ -306,18 +308,19 @@ the 2026-12-05 check against the official ISO 639-3 code set (SIL, tables dated 
 and Git Bash and MSYS2 rewrite a leading-`/` argument before a native program sees it (`/i` arrives as `I:/`; `/en` arrives as `C:/Program Files/Git/en` or `C:/msys64/en`).
 The rule that replaced it is in xref:concept-command-namespace.adoc#namespace-separator[NS-15, the slash namespace separator]: a token that starts with `/` is a path, always.
 
-== Implementation status (2026-12-05)
+== Implementation status (2026-12-06)
 
-* link:{os-release}[open-shell v0.2.1] (2026-12-05) is the current release; it fixes the Windows Terminal icon (see the icon section; its release notes are empty). The input-language behaviour described next was released in link:{os-release-020}[open-shell v0.2.0 (Plus Shell; release binaries still named `open-shell`)]: help for the shell and for `lang` comes from prohelp 0.3.1, and `-h` and `--help` still open help. The input-language command follows this page: the globe and code, a numbered list, and `oso-lang` links where the terminal can draw the globe (the v0.2.0 release notes).
-* link:https://github.com/FreeCLI/prohelp/releases/tag/v0.3.1[prohelp v0.3.1]: aligns prohelp with xref:standard-cli-help.adoc#ch-27[CH-27], xref:standard-cli-help.adoc#ch-28[CH-28] and xref:standard-cli-help.adoc#ch-29[CH-29].
-* link:https://github.com/dlang-supplemental/langcodes/releases/tag/v0.1.1[langcodes v0.1.1] (new): BCP 47 language tags, normalization and hyphenless collision checks for D (IL-3, IL-4).
-* link:https://github.com/FreeCLI/command-namespace/commit/f5202f5782605d3db1eedc5b310a95a7068b33f6[command-namespace `main` at `f5202f5`]: the CI macOS job runs on `macos-latest` (GitHub no longer accepts the `macos-14` label).
+* link:{os-release}[plush v0.3.1] (2026-12-06) is the current release. The rename from `open-shell` landed in link:{os-release-030}[plush v0.3.0] (https://github.com/FreeCLI/plush/pull/1[plush#1], `59c6dd3`): the command, the DUB package link:https://code.dlang.org/packages/plush[`plush`] (0.3.0 and 0.3.1), the release files, the Windows Terminal fragment, and the shim package `freecli.plush` (commands `plush` and `osh`) all use the new name. v0.3.1 (commit `a10fd5b`) fixes `tools/install-windows-terminal-fragment.ps1`, which in v0.3.0 could exit before copying `plush.json` and `plush.ico` into `Fragments\FreeCLI\`. The `oso` syntax mode, the `oso-lang:` link scheme, the `+oso1.0.0` build-metadata prefix, the `OSO_*` environment variables, and `osh-shim` are unchanged.
+* The input-language behaviour described next was released in link:{os-release-020}[open-shell v0.2.0]: help for the shell and for `lang` comes from prohelp, and `-h` and `--help` still open help. The input-language command follows this page: the globe and code, a numbered list, and `oso-lang` links where the terminal can draw the globe (the v0.2.0 release notes). link:{os-release-021}[open-shell v0.2.1] (2026-12-05) fixed the Windows Terminal packaging under the old `open-shell` file names.
+* link:https://github.com/FreeCLI/prohelp/releases/tag/v0.3.2[prohelp v0.3.2] is current (https://github.com/FreeCLI/prohelp/pull/2[prohelp#2]; URL and text updates for FreeCLI; also on DUB). The alignment with xref:standard-cli-help.adoc#ch-27[CH-27], xref:standard-cli-help.adoc#ch-28[CH-28] and xref:standard-cli-help.adoc#ch-29[CH-29] landed in link:https://github.com/FreeCLI/prohelp/releases/tag/v0.3.1[prohelp v0.3.1].
+* link:https://github.com/dlang-supplemental/langcodes/releases/tag/v0.1.1[langcodes v0.1.1]: BCP 47 language tags, normalization and hyphenless collision checks for D (IL-3, IL-4). The DUB package name is unchanged.
+* link:https://github.com/FreeCLI/command-namespace/commit/f5202f5782605d3db1eedc5b310a95a7068b33f6[command-namespace `main` at `f5202f5`]: the CI macOS job runs on `macos-latest` (GitHub no longer accepts the `macos-14` label). The DUB package name is unchanged.
 == Open questions
 
 * The exact region and subregion list and each language's membership (IL-6).
-* Where `tr-TR` goes in the region list, and what to do with the big Other group (IL-6). Raised by the open-shell v0.2.0 (Plus Shell; release binaries still named `open-shell`) implementation.
-* How a click is routed back to the shell in terminals that hand OSC 8 targets to the OS (IL-8). open-shell v0.2.0 (Plus Shell; release binaries still named `open-shell`) emits `oso-lang` links where the terminal can draw the globe; how an OSC 8 click returns to the shell is still open.
-* The plain-text form of the indicator, and how the shell detects a terminal without the globe (IL-7). Whether `[code]`, which open-shell v0.2.0 (Plus Shell; release binaries still named `open-shell`) prints, stays the plain-text globe fallback.
+* Where `tr-TR` goes in the region list, and what to do with the big Other group (IL-6). Raised by the open-shell v0.2.0 implementation.
+* How a click is routed back to the shell in terminals that hand OSC 8 targets to the OS (IL-8). open-shell v0.2.0 emits `oso-lang` links where the terminal can draw the globe; how an OSC 8 click returns to the shell is still open.
+* The plain-text form of the indicator, and how the shell detects a terminal without the globe (IL-7). Whether `[code]`, which open-shell v0.2.0 prints, stays the plain-text globe fallback.
 * Whether `lang <code>` persists beyond the session (IL-12), and in particular whether it persists to the user config.
 * Which tokens are localizable (IL-13).
 * Whether a click-run `lang` is added to history, and what the restored buffer does with words of the previous language (IL-10).
@@ -344,63 +347,63 @@ The rule that replaced it is in xref:concept-command-namespace.adoc#namespace-se
 [[il-icon]]
 == Shell icon
 
-*Status: shipped.* The icon first shipped in link:{os-release-020}[open-shell v0.2.0 (Plus Shell; release binaries still named `open-shell`)]; link:{os-release}[open-shell v0.2.1] (2026-12-05) fixes the Windows Terminal packaging, so this page links v0.2.1. Every file below is in the https://github.com/FreeCLI/plush[plush] repository (formerly `open-shell`), and the links point at the `v0.2.1` tag so they do not move when `main` changes. The v0.1.0 tag has no release assets, v0.1.1 is superseded, and at v0.2.0 the Terminal fragment folder did not yet hold the `.ico`. Release assets and paths still use the `open-shell` name until a rename release ships; this page documents the shipped v0.2.x layout. Every path below was checked against the tag on 2026-12-05.
+*Status: shipped.* The icon first shipped in link:{os-release-020}[open-shell v0.2.0]. link:{os-release-021}[open-shell v0.2.1] (2026-12-05) fixed the Windows Terminal packaging under the old `open-shell` names. link:{os-release-030}[plush v0.3.0] renamed the files to `plush`; link:{os-release}[plush v0.3.1] (2026-12-06) is the current release and fixes the fragment install script. Every file below is in the https://github.com/FreeCLI/plush[plush] repository, and the links point at the `v0.3.1` tag so they do not move when `main` changes. Paths and release assets at this tag use the `plush` name. Every path below was checked against the tag on 2026-12-06.
 
 The drawing is a rounded dark tile (a vertical gradient from `#12233A` to `#0B1526`) carrying two nested crescents (a cyan gradient from `#00D2FF` to `#009DD8`, and a darker teal, `#0486A8`), a light chevron prompt (`#F4F7FB` to `#DCE5F0`) and a red block cursor (`#FF3131`).
 
-.Icon assets in open-shell v0.2.1 (Plus Shell)
+.Icon assets in plush v0.3.1
 [cols="2,3,5"]
 |===
 |Asset |File at the tag |What it is for
 
 |Master drawing
-|link:{os-tag}/assets/open-shell.svg[`assets/open-shell.svg`]
+|link:{os-tag}/assets/plush.svg[`assets/plush.svg`]
 |The full-colour mark on its tile, 256 by 256. The source for the raster files.
 
 |Mark
-|link:{os-tag}/assets/icons/open-shell-mark.svg[`assets/icons/open-shell-mark.svg`]
+|link:{os-tag}/assets/icons/plush-mark.svg[`assets/icons/plush-mark.svg`]
 |The same drawing as the master (the two files are identical at this tag), kept with the other isolated drawings.
 
 |Glyph
-|link:{os-tag}/assets/icons/open-shell-glyph.svg[`assets/icons/open-shell-glyph.svg`]
+|link:{os-tag}/assets/icons/plush-glyph.svg[`assets/icons/plush-glyph.svg`]
 |The crescents, chevron and block without the tile (176 by 168), for placing on a background of your own.
 
 |Mono glyph
-|link:{os-tag}/assets/icons/open-shell-glyph-mono.svg[`assets/icons/open-shell-glyph-mono.svg`]
+|link:{os-tag}/assets/icons/plush-glyph-mono.svg[`assets/icons/plush-glyph-mono.svg`]
 |One colour: it is filled with `currentColor`, so the surrounding text colour paints it, and the chevron and block are cut into the same single shape. For interfaces that theme their icons.
 
 |Windows icon
-|link:{os-tag}/assets/open-shell.ico[`assets/open-shell.ico`]
+|link:{os-tag}/assets/plush.ico[`assets/plush.ico`]
 |The source of truth for the icon file. One `.ico` holding seven 32-bit sizes: 16, 24, 32, 48, 64, 128 and 256 px. The range stops at 256 px on purpose: the 512 px drawing is PNG only (a comment in `tools/sync-fragment-icon.ps1` says so). The Windows executables embed this file.
 
 |PNG set
-|link:{os-tag}/assets/png/open-shell-16.png[`open-shell-16.png`],
-link:{os-tag}/assets/png/open-shell-24.png[24],
-link:{os-tag}/assets/png/open-shell-32.png[32],
-link:{os-tag}/assets/png/open-shell-48.png[48],
-link:{os-tag}/assets/png/open-shell-64.png[64],
-link:{os-tag}/assets/png/open-shell-128.png[128],
-link:{os-tag}/assets/png/open-shell-256.png[256] and
-link:{os-tag}/assets/png/open-shell-512.png[512]
+|link:{os-tag}/assets/png/plush-16.png[`plush-16.png`],
+link:{os-tag}/assets/png/plush-24.png[24],
+link:{os-tag}/assets/png/plush-32.png[32],
+link:{os-tag}/assets/png/plush-48.png[48],
+link:{os-tag}/assets/png/plush-64.png[64],
+link:{os-tag}/assets/png/plush-128.png[128],
+link:{os-tag}/assets/png/plush-256.png[256] and
+link:{os-tag}/assets/png/plush-512.png[512]
 |Raster copies, all in `assets/png/`, for places that take PNG, such as launchers, package metadata and web pages. Only this set reaches 512 px, by design.
 
 |Windows Terminal profile
-|link:{os-tag}/packaging/windows-terminal/open-shell.json[`packaging/windows-terminal/open-shell.json`]
-|A profile fragment that adds a profile named "Open Shell" in the shipped JSON (Plus Shell; release files keep the `open-shell` name until the rename release) with the icon (see below).
+|link:{os-tag}/packaging/windows-terminal/plush.json[`packaging/windows-terminal/plush.json`]
+|A profile fragment that adds a profile named "Plus Shell" with the icon (see below).
 
 |Terminal fragment icon
-|link:{os-tag}/packaging/windows-terminal/open-shell.ico[`packaging/windows-terminal/open-shell.ico`]
-|The `.ico` beside the JSON, so the fragment's bare `icon` name resolves. It is a copy of `assets/open-shell.ico` (byte-identical at this tag), synced by link:{os-tag}/tools/sync-fragment-icon.ps1[`tools/sync-fragment-icon.ps1`]. CI fails if the two differ.
+|link:{os-tag}/packaging/windows-terminal/plush.ico[`packaging/windows-terminal/plush.ico`]
+|The `.ico` beside the JSON, so the fragment's bare `icon` name resolves. It is a copy of `assets/plush.ico` (byte-identical at this tag), synced by link:{os-tag}/tools/sync-fragment-icon.ps1[`tools/sync-fragment-icon.ps1`]. CI fails if the two differ.
 
 |Fragment zip
-|`open-shell-windows-terminal-fragment.zip`, a release asset of link:{os-release}[v0.2.1]
+|`plush-windows-terminal-fragment.zip`, a release asset of link:{os-release}[v0.3.1]
 |The JSON and the icon at the root of the archive (two files), for placing by hand.
 
 |Install script
 |link:{os-tag}/tools/install-windows-terminal-fragment.ps1[`tools/install-windows-terminal-fragment.ps1`]
-|Run from a repository checkout: syncs the icon, then installs both files into the Windows Terminal Fragments folder.
+|Run from a repository checkout: syncs the icon, then installs both files into `%LOCALAPPDATA%\Microsoft\Windows Terminal\Fragments\FreeCLI\`.
 |===
-*Embedded executable icon.* link:{os-tag}/source/windows/open-shell.rc[`source/windows/open-shell.rc`] is the single line `1 ICON "..\\..\\assets\\open-shell.ico"`, so the Windows executables embed `assets/open-shell.ico` as their icon. Checked on 2026-12-05 by extracting the icon from the release files `open-shell-windows-x64.exe` and `open-shell-windows-arm64.exe` of v0.2.0: both show the dark tile with the chevron and red block, not the default executable icon. Checked again on the v0.2.1 files, with the same result. Those two files are release assets of link:{os-release}[v0.2.1], next to `open-shell-linux-x64`, `open-shell-linux-arm64`, `open-shell-macos-arm64` and `open-shell.bin`.
+*Embedded executable icon.* link:{os-tag}/source/windows/plush.rc[`source/windows/plush.rc`] is the single line `1 ICON "..\\..\\assets\\plush.ico"`, so the Windows executables embed `assets/plush.ico` as their icon. The same drawing was confirmed in the `open-shell` Windows executables of v0.2.0 and v0.2.1 on 2026-12-05. The v0.3.1 release assets are `plush-windows-x64.exe` and `plush-windows-arm64.exe`, next to `plush-linux-x64`, `plush-linux-arm64`, `plush-macos-arm64`, `plush.bin` and `plush-windows-terminal-fragment.zip`.
 
 *Windows Terminal profile.* The fragment at the tag is exactly this:
 
@@ -409,19 +412,19 @@ link:{os-tag}/assets/png/open-shell-512.png[512]
 {
     "profiles": [
         {
-            "name": "Open Shell",
-            "commandline": "open-shell",
-            "icon": "open-shell.ico",
+            "name": "Plus Shell",
+            "commandline": "plush",
+            "icon": "plush.ico",
             "startingDirectory": "%USERPROFILE%"
         }
     ]
 }
 ----
 
-The `icon` value is a bare file name, which names the `open-shell.ico` beside the JSON. Since link:{os-release}[v0.2.1] the `packaging/windows-terminal/` folder ships both files, so nothing has to be copied by hand. `assets/open-shell.ico` stays the source of truth: `tools/sync-fragment-icon.ps1` copies it into the folder, and the CI step "Fragment icon matches assets" (`cmp -s` on the two files) fails the build if they differ. There are two ways to install it:
+The `icon` value is a bare file name, which names the `plush.ico` beside the JSON. The `packaging/windows-terminal/` folder ships both files, so nothing has to be copied by hand. `assets/plush.ico` stays the source of truth: `tools/sync-fragment-icon.ps1` copies it into the folder, and the CI step "Fragment icon matches assets" (`cmp -s` on the two files) fails the build if they differ. There are two ways to install it:
 
-* *From the release.* Download `open-shell-windows-terminal-fragment.zip` from link:{os-release}[v0.2.1]. It holds `open-shell.json` and `open-shell.ico` at its root. Put both files together in a folder of their own under the Windows Terminal Fragments folder.
-* *From a checkout.* Run `tools/install-windows-terminal-fragment.ps1`. It syncs the icon, then copies both files into `%LOCALAPPDATA%\Microsoft\Windows Terminal\Fragments\OpenShellOrg\` (fragment folder name in the v0.2.1 script; Plus Shell). The script is not in the zip: it finds the files relative to its own location in the repository.
+* *From the release.* Download `plush-windows-terminal-fragment.zip` from link:{os-release}[v0.3.1]. It holds `plush.json` and `plush.ico` at its root. Put both files together in a folder of their own under the Windows Terminal Fragments folder.
+* *From a checkout.* Run `tools/install-windows-terminal-fragment.ps1`. It syncs the icon, then copies both files into `%LOCALAPPDATA%\Microsoft\Windows Terminal\Fragments\FreeCLI\`. In v0.3.0 the script could exit before that copy, because a missing `$LASTEXITCODE` after the icon sync was treated as failure; v0.3.1 continues in that case. The script also removes an old `Fragments\OpenShellOrg\` copy left by releases through v0.2.1. The script is not in the zip: it finds the files relative to its own location in the repository.
 == See also
 
 * xref:standard-cli-help.adoc#ch-29[CH-29, the `-lang` output-language switch], xref:standard-cli-help.adoc#ch-27[CH-27, help modes], xref:standard-cli-help.adoc#ch-28[CH-28, compatibility page]

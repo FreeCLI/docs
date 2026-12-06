@@ -50,7 +50,7 @@ SOS remains the certification/flag work in this monorepo. Structured-shell direc
 | Repo | Role |
 |------|------|
 | [shell-architecture](https://github.com/FreeCLI/shell-architecture) | Thesis and layers: structured I/O, SOS, terminals, Dev-Centr relationship |
-| [plush](https://github.com/FreeCLI/plush) | Plus Shell reference shell (`plush`; v0.2.x release assets still named `open-shell`) |
+| [plush](https://github.com/FreeCLI/plush) | Plus Shell reference shell (`plush`; current release [v0.3.1](https://github.com/FreeCLI/plush/releases/tag/v0.3.1)) |
 | [nu-require](https://github.com/FreeCLI/nu-require) | `validate()` — require / relaunch under Nushell; optional install offer |
 | [nu-emit](https://github.com/FreeCLI/nu-emit) | C-first API to emit structured rows (JSONL) without hand-rolling JSON |
 

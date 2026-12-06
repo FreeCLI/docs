@@ -1,5 +1,11 @@
 = Changelog
 
+== 2026-12-06
+
+=== plush v0.3.1 in the icon and status docs
+
+* xref:ROOT:standard-shell-input-language.adoc#il-icon[Shell icon] and the implementation-status list now point at link:https://github.com/FreeCLI/plush/releases/tag/v0.3.1[plush v0.3.1]. The rename from `open-shell` landed in v0.3.0 (https://github.com/FreeCLI/plush/pull/1[plush#1]); v0.3.1 fixes the Windows Terminal fragment install script. Asset links at the `v0.3.1` tag use `plush.svg`, `plush.ico`, `plush.json`, `plush-windows-terminal-fragment.zip` and `Fragments\FreeCLI\`. The DUB package is link:https://code.dlang.org/packages/plush[`plush`] (0.3.0 and 0.3.1). The shim package is `freecli.plush` (commands `plush` and `osh`). prohelp v0.3.2 (https://github.com/FreeCLI/prohelp/pull/2[prohelp#2]) is current. Historical v0.2.0 and v0.2.1 notes stay, under the old `open-shell` names.
+
 == Unreleased
 
 * Renamed for FreeCLI (2026-12-05): OpenShellOrg is now FreeCLI (https://freecli.org[freecli.org]); open-shell is now Plus Shell (`plush`). Hub Antora component `freecli`, playbook branding and content sources point at https://github.com/FreeCLI[github.com/FreeCLI]; doc links use https://docs.freecli.org[docs.freecli.org]. Hub repo and Pages cutover URLs stay on `openshellorg/docs` and `docs.opensh.org` until DNS.
