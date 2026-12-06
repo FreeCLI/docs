@@ -14,21 +14,23 @@ Upon certification, the command line app is allowed (and encouraged) to display 
 === Required text
 
 ----
-FreeCLI Certified - freecli.org
+{FreeCLI} Certified - freecli.org
 ----
 
 The URL answers *who* certified the tool. Do not use a DevCentr subdomain in the mark.
 
 === Truecolor (TTY)
 
-Use 24-bit `\x1b[38;2;R;G;Bm` sequences (shared helper: `project_map.badge` / FreeCLI constants). Until the badge helper is updated, reuse the legacy OSO color table for braces and letters where applicable:
+Use 24-bit `\x1b[38;2;R;G;Bm` sequences (shared helper: `project_map.badge`). The letter colors for `FreeCLI` are not decided yet; until they are, the helper keeps the pre-rename `+{OSO}+` letter palette shown in the note below the table.
 
 | Segment | Hex |
 |---|---|
 | `{` `}` and `-` | `#9CA3AF` |
-| `FreeCLI` letters (default) | `#D1D5DB` / accent tones as in brand |
+| `FreeCLI` letters | not decided yet |
 | `Certified` | `#7DCEA0` (mint) |
 | `freecli.org` | `#3B6EA5` (cobalt) |
+
+NOTE: Pre-rename palette for the `+{OSO}+` letters: first `O` `#D1D5DB`, `S` `#B85C5C`, second `O` `#5A9BB0`.
 
 Emit plain ASCII when piped, `-json` (the legacy `--json` is a deprecated alias), or `NO_COLOR` is set. Bold (`\x1b[1m`) is optional and not locked.
 

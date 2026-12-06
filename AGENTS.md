@@ -1,4 +1,4 @@
-﻿# Agent notes
+# Agent notes
 
 ## Editorial titles
 
@@ -23,8 +23,8 @@ Project facts live in this file; machine-wide notes in `Z:\code\MEMORIES.md`.
 
 ## FreeCLI certification mark
 
-- Label: `FreeCLI Certified - freecli.org`
-- Truecolor: gray `#9CA3AF` braces/dash; FreeCLI letter colors TBD in `project_map.badge`; Certified mint `#7DCEA0`; URL cobalt `#3B6EA5`.
+- Label: `{FreeCLI} Certified - freecli.org`
+- Truecolor: gray `#9CA3AF` braces/dash; FreeCLI letter colors not decided yet (pre-rename `{OSO}` palette: O `#D1D5DB`, S `#B85C5C`, O `#5A9BB0`); Certified mint `#7DCEA0`; URL cobalt `#3B6EA5`.
 - Public domain: `freecli.org` (owned); cert URL must not use `devcentr.org`.
 
 ## Cross-repo pointers
@@ -32,5 +32,5 @@ Project facts live in this file; machine-wide notes in `Z:\code\MEMORIES.md`.
 - `project-map` + `lsgrouped` live in `FreeCLI/project-map`; DevCentr consumes via Dub.
 - Entrypoint Dispatch (shell refuse/re-exec) in `shell-architecture`; Toolchain Management Pattern canonical in DevCentr/general-knowledge — cross-link, do not duplicate.
 - Related-projects footer cluster: FreeCLI + DevCentr + dlang-supplemental on org sites, docs footers, and GitHub org profiles.
-- Architecture Mermaid sources: authoritative `.mmd` under `shell-architecture/docs/modules/ROOT/partials/diagrams/`; freecli.org prerenders via `mmdc` + `@FreeCLI/mermaid-svg-css-vars` (package name may lag until republished).
+- Architecture Mermaid sources: authoritative `.mmd` under `shell-architecture/docs/modules/ROOT/partials/diagrams/`; freecli.org prerenders via `mmdc` + `@openshellorg/mermaid-svg-css-vars` (published package name; unchanged by the rename).
 - DUB registration uses `dlang-supplemental/dub-publish` (not `dub publish`); reusable workflow `register-package.yml`.
