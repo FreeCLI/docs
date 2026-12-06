@@ -32,5 +32,5 @@ Project facts live in this file; machine-wide notes in `Z:\code\MEMORIES.md`.
 - `project-map` + `lsgrouped` live in `FreeCLI/project-map`; DevCentr consumes via Dub.
 - Entrypoint Dispatch (shell refuse/re-exec) in `shell-architecture`; Toolchain Management Pattern canonical in DevCentr/general-knowledge — cross-link, do not duplicate.
 - Related-projects footer cluster: FreeCLI + DevCentr + dlang-supplemental on org sites, docs footers, and GitHub org profiles.
-- Architecture Mermaid sources: authoritative `.mmd` under `shell-architecture/docs/modules/ROOT/partials/diagrams/`; freecli.org prerenders via `mmdc` + `@openshellorg/mermaid-svg-css-vars` (published package name; unchanged by the rename).
+- Architecture Mermaid sources: authoritative `.mmd` under `shell-architecture/docs/modules/ROOT/partials/diagrams/`; freecli.org prerenders via `mmdc` + `@openshellorg/mermaid-svg-css-vars` (package name unchanged by the rename).
 - DUB registration uses `dlang-supplemental/dub-publish` (not `dub publish`); reusable workflow `register-package.yml`.
