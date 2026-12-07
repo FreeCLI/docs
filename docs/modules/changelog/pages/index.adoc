@@ -2,6 +2,10 @@
 
 == 2026-12-06
 
+=== FreeCLI mark: a terminal with wings
+
+* The brand kit (`assets/brand/`), the hub logo and navbar logo, and the favicons (`apps/main/public/favicon.ico`, `supplemental-ui/img/favicon.svg`, `favicon.ico`, `apple-touch-icon.png`) now use the winged terminal: a terminal window with a `>_` prompt and a pair of wings. It replaces the brace-and-arcs mark. The organization copy of record is `FreeCLI/.github` under `profile/assets/` (revision `brand/2026-12-06-freecli-v2/`).
+
 === Served at docs.freecli.org
 
 * The hub is published at https://docs.freecli.org[docs.freecli.org] from `FreeCLI/docs`. Old `docs.opensh.org` links, including `/open-shell-org/` paths, redirect permanently to the matching pages. Repository and org-site links point at `FreeCLI/docs` and https://freecli.org[freecli.org].

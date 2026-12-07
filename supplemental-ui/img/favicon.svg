@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="FreeCLI">
+<rect width="256" height="256" rx="48" fill="#0B1526"/>
+<g transform="translate(12.8 12.8) scale(0.9)">
+<g fill="#00D2FF"><path d="M78 114 Q46 68 14 66 Q46 92 78 138Z"/><path d="M78 141 Q42 102.5 6 104 Q42 124.5 78 165Z"/><path d="M78 168 Q50 140 22 144 Q50 158 78 188Z"/></g>
+<g fill="#00D2FF" transform="translate(256 0) scale(-1 1)"><path d="M78 114 Q46 68 14 66 Q46 92 78 138Z"/><path d="M78 141 Q42 102.5 6 104 Q42 124.5 78 165Z"/><path d="M78 168 Q50 140 22 144 Q50 158 78 188Z"/></g>
+<rect x="72" y="96" width="112" height="102" rx="14" fill="#E8EEF4"/><rect x="82" y="122" width="92" height="66" rx="6" fill="#0B1526"/><path d="M96 138 L116 151 L96 164" fill="none" stroke="#00D2FF" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><rect x="125" y="166" width="30" height="9" rx="4.5" fill="#00D2FF"/>
+</g>
+</svg>
