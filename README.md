@@ -1,9 +1,9 @@
 <a id="readme-top"></a>
 <div align="center">
-  <a href="https://github.com/openshellorg/docs/graphs/contributors"><img src="https://img.shields.io/github/contributors/openshellorg/docs.svg?style=for-the-badge" alt="Contributors"></a>
-  <a href="https://github.com/openshellorg/docs/network/members"><img src="https://img.shields.io/github/forks/openshellorg/docs.svg?style=for-the-badge" alt="Forks"></a>
-  <a href="https://github.com/openshellorg/docs/stargazers"><img src="https://img.shields.io/github/stars/openshellorg/docs.svg?style=for-the-badge" alt="Stars"></a>
-  <a href="https://github.com/openshellorg/docs/issues"><img src="https://img.shields.io/github/issues/openshellorg/docs.svg?style=for-the-badge" alt="Issues"></a>
+  <a href="https://github.com/FreeCLI/docs/graphs/contributors"><img src="https://img.shields.io/github/contributors/FreeCLI/docs.svg?style=for-the-badge" alt="Contributors"></a>
+  <a href="https://github.com/FreeCLI/docs/network/members"><img src="https://img.shields.io/github/forks/FreeCLI/docs.svg?style=for-the-badge" alt="Forks"></a>
+  <a href="https://github.com/FreeCLI/docs/stargazers"><img src="https://img.shields.io/github/stars/FreeCLI/docs.svg?style=for-the-badge" alt="Stars"></a>
+  <a href="https://github.com/FreeCLI/docs/issues"><img src="https://img.shields.io/github/issues/FreeCLI/docs.svg?style=for-the-badge" alt="Issues"></a>
   <br />
   <h3 align="center">FreeCLI Docs</h3>
   <p align="center">
@@ -11,9 +11,9 @@
     <a href="https://docs.freecli.org/"><strong>Explore the docs</strong></a>
     <br />
     <br />
-    <a href="https://github.com/openshellorg/docs/issues">Report Bug</a>
+    <a href="https://github.com/FreeCLI/docs/issues">Report Bug</a>
     &middot;
-    <a href="https://github.com/openshellorg/docs/issues">Request Feature</a>
+    <a href="https://github.com/FreeCLI/docs/issues">Request Feature</a>
   </p>
 </div>
 
@@ -59,7 +59,7 @@ Dev-Centr **recommends/configures** Nushell for developers; FreeCLI **standardiz
 ### Repository structure
 
 ```
-docs/                      # this repo (openshellorg/docs)
+docs/                      # this repo (FreeCLI/docs)
 ├── apps/
 │   └── main/              # Main website (SolidStart)
 ├── docs/                  # Antora hub component (SOS, philosophy, ecosystem)
@@ -105,7 +105,7 @@ Playbook attrs: `mermaid-client: ''`, `mermaid-client-mode: client`. Supplementa
 - [pnpm](https://pnpm.io/) (v10+)
 
 ```bash
-git clone https://github.com/openshellorg/docs.git
+git clone https://github.com/FreeCLI/docs.git
 cd docs
 pnpm install
 ```
@@ -126,7 +126,7 @@ pnpm diagrams:check:all
 
 Published docs: https://docs.freecli.org/
 
-Org site: https://freecli.org/ (legacy: https://openshellorg.github.io/)
+Org site: https://freecli.org/
 
 See the [changelog](docs/modules/changelog/pages/index.adoc) (published as the Changelog page of the docs site).
 
@@ -134,9 +134,9 @@ See the [changelog](docs/modules/changelog/pages/index.adoc) (published as the C
 
 FreeCLI — openshell@devcentr.org
 
-Project Link: https://github.com/openshellorg/docs
+Project Link: https://github.com/FreeCLI/docs
 
-Site: https://openshellorg.github.io
+Site: https://freecli.org
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 

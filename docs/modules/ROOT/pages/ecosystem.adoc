@@ -72,4 +72,4 @@ Aligned, not merged — practitioner orchestration + Toolchain Management:
 
 == Org site
 
-https://openshellorg.github.io/[openshellorg.github.io] — landing page (not an Antora component; migrates to freecli.org)
+https://freecli.org/[freecli.org] — organization site and news (`FreeCLI/freecli.org`; not an Antora component)

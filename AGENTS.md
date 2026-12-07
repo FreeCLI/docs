@@ -17,9 +17,9 @@ Project facts live in this file; machine-wide notes in `Z:\code\MEMORIES.md`.
 ## Org layout
 
 - Brand assets: `docs/assets/brand/` (SVG + PNG incl. `logo-mark-256.png` for GitHub avatar).
-- Org Pages landing: `openshellorg/opensh.org` → https://openshellorg.github.io (news: AsciiDoc in `news/posts/`; keep feed newsworthy, not process directives).
+- Org site: `FreeCLI/freecli.org` → https://freecli.org (news: AsciiDoc in `news/posts/`; keep feed newsworthy, not process directives).
 - Profile README = minimal vacancy-filler; philosophy/process → docs or `.github` README — not news.
-- Docs hub repo: `openshellorg/docs` (was `open-shell-org`); Antora component id `freecli`; site https://docs.freecli.org/ (production `site.url` in playbook may lag until DNS cutover); local playbook `antora-playbook-local.yml`.
+- Docs hub repo: `FreeCLI/docs` (was `openshellorg/docs`); Antora component id `freecli`; site https://docs.freecli.org/ (`docs.opensh.org` 301-redirects here); local playbook `antora-playbook-local.yml`.
 
 ## FreeCLI certification mark
 

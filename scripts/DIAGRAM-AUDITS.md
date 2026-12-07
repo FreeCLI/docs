@@ -1,4 +1,4 @@
-# Diagram audits in openshellorg/docs (FreeCLI docs hub)
+# Diagram audits in FreeCLI/docs (FreeCLI docs hub)
 
 ## What hub CI runs
 

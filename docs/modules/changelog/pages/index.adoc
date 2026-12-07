@@ -2,6 +2,10 @@
 
 == 2026-12-06
 
+=== Served at docs.freecli.org
+
+* The hub is published at https://docs.freecli.org[docs.freecli.org] from `FreeCLI/docs`. Old `docs.opensh.org` links, including `/open-shell-org/` paths, redirect permanently to the matching pages. Repository and org-site links point at `FreeCLI/docs` and https://freecli.org[freecli.org].
+
 === FreeCLI mark and certification letter colors
 
 * The hub brand kit (`assets/brand/`, the site logo, and the org profile assets) now uses the FreeCLI mark: an open brace with cyan arcs, a path-outlined **FreeCLI** wordmark, and the tagline "Standards for better CLIs". The typographic `{FreeCLI}` certification letters are locked; TTY uses the `on-dark` set in `assets/brand/PALETTE.md`.

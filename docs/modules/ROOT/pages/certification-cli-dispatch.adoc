@@ -182,4 +182,4 @@ A report SHOULD contain:
 . for tools with implicit behaviour, a pointer to CD-11 to CD-15 so the maintainer sees the migration path, not just the complaint.
 
 Keep reports factual and neutral: describe what the tool did, not the maintainers.
-Reports about the standard itself (an unclear or wrong rule) go to the https://github.com/openshellorg/docs/issues[openshellorg/docs issue tracker].
+Reports about the standard itself (an unclear or wrong rule) go to the https://github.com/FreeCLI/docs/issues[FreeCLI/docs issue tracker].
