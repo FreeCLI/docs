@@ -2,11 +2,11 @@
 # Local clones: facto-stack registers antora-local-content-sources (auto off in CI).
 site:
   title: FreeCLI Docs
-  url: https://docs.opensh.org
+  url: https://docs.freecli.org
   robots: |
     User-agent: *
     Allow: /
-    Sitemap: https://docs.opensh.org/sitemap.xml
+    Sitemap: https://docs.freecli.org/sitemap.xml
   start_page: freecli::index.adoc
   keys:
     header_logo: logo.svg
