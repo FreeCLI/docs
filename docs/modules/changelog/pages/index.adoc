@@ -4,7 +4,7 @@
 
 === OSO names become SOS
 
-* The standard keeps the SOS name and drops OSO: Plus Shell's native syntax mode is `sos`, the input-language link scheme is `sos-lang:`, the certification build-metadata prefix is `+sos1.0.0`, and shell-side variables use `SOS_*` (the `OSO_*` names are still read for one release). The command-namespace config paths are `./.sos/` and `~/.config/sos/`. The docs app shows the `{FreeCLI}` mark, and `sos-validator-core` exports `SOS_CERTIFICATION_MARK` (`OSO_CERTIFICATION_MARK` stays as a deprecated alias for one release).
+* The standard keeps the SOS name and drops OSO: Plus Shell's native syntax mode is `sos`, the input-language link scheme is `sos-lang:`, the certification build-metadata prefix is `+sos1.0.0`, and shell-side variables use `SOS_*` (the `OSO_*` names are still read for one release). The command-namespace config paths are `./.freecli/` and `~/.config/freecli/`, not `./.sos/` or `~/.config/sos/` (examples only; no code reads them yet). The docs app shows the `{FreeCLI}` mark, and `sos-validator-core` exports `SOS_CERTIFICATION_MARK` (`OSO_CERTIFICATION_MARK` stays as a deprecated alias for one release).
 
 == 2026-12-06
 

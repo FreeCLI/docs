@@ -393,8 +393,8 @@ $ vcs ---verbose status      # set for the rest of the session (every later comm
 [source,text]
 ----
 $ install -prefer-npm prettier     # this run only
-$ install --prefer-npm prettier    # also saved in the project config (./.sos/install.json5)
-$ install ---prefer-npm prettier   # also saved in the user config (~/.config/sos/install.json5)
+$ install --prefer-npm prettier    # also saved in the project config (./.freecli/install.json5)
+$ install ---prefer-npm prettier   # also saved in the user config (~/.config/freecli/install.json5)
 ----
 (Paths are illustrative.)
 
