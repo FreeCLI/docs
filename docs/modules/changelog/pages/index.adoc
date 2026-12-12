@@ -2,6 +2,12 @@
 
 == 2026-12-12
 
+=== Rolling Facto v0.4 and Valentus v4
+
+* Switched from exact pins Facto `v0.4.2` and Valentus `v4.3.2` to the rolling line tags Facto `v0.4` (currently 0.4.3) and Valentus `v4` (currently 4.3.10), and refreshed the lockfile. Future patch releases on the same line arrive on the next lockfile refresh without editing the pins.
+
+== 2026-12-12
+
 === NS-15 item 3 narrowed: long names that read as bundles are allowed
 
 * A tool may declare a long option whose letters are all declared short options, such as tar's `xz` beside `-x` and `-z`. `--xz` is always the long option; one-dash `-xz` is the bundle `-x -z`, so that long option is reached only as `--xz`. xref:ROOT:concept-command-namespace.adoc#option-syntax[NS-15] item 3, the CLI Dispatch rule and the CLI Dispatch certification table say so. prohelp 0.5.2 follows it, and `prohelp check` notes the case instead of failing it.
