@@ -32,9 +32,9 @@ The gaps are collected in <<prohelp-gaps>>.
 
 == Help invocations
 
-CH-1:: A conforming tool MUST print help when its first argument is `-help` or `-h` (single-dash options, xref:concept-command-namespace.adoc#option-syntax[NS-15]).
+CH-1:: A conforming tool MUST print help when its first argument is `--help`, `-help` or `-h` (xref:concept-command-namespace.adoc#option-syntax[NS-15]: `--help` is the long option, `-help` the one-dash form of the same declared name, `-h` the short option).
 +
-_Prohelp today:_ `prohelp.intercept(args)` treats `?`, `help`, `--help`, `-h` and `--?` (case-insensitive) in the first argument position as help triggers. `--help` and `--?` are legacy GNU-style spellings; prohelp does not yet recognize `-help` or `-?`.
+_Prohelp today (0.5.0):_ `prohelp.intercept(args)` treats `help`, `-help`, `--help` and `-h` as help triggers, with modes such as `-help/i` or `--help/json`. Bare `?` and `?i` are removed (CH-27).
 
 CH-2:: A tool that has subcommands MUST also accept `help` as a command: `<tool> help` prints the same top-level help as `<tool> -help`, and `<tool> help <command>` prints help for that command.
 `help` MUST therefore be listed among the tool's commands (CD-16) and MUST NOT fall through to any other path.
@@ -74,7 +74,7 @@ A mode or format token MUST NOT carry a locale.
 +
 **Short alias (MUST NOT).** The one-letter switch `-h` MUST NOT take a `/mode` suffix (`-h/i` is not a supported spelling). In Git Bash and MSYS2, a native argument that is one letter after `-` and then a `/` is rewritten before the tool sees it (measured 2026-12-05: `-h/i` arrived as `-hI:/`; `-h/interact` arrived as `-hC:/Program Files/Git/interact` under Git Bash). The decided forms `help/i` and `-help/i` arrived unchanged. See also <<ch-28>>.
 +
-**Locale (DECIDED, Ryan, 2026-12-05).** The locale is a separate switch, `-lang <code>`, space-separated, following NS-15 (hyphen switches take a space-separated value and MUST NOT use `=`): `git commit -help/i -lang de` or `git help/i commit -lang de`.
+**Locale (DECIDED, Ryan, 2026-12-05).** The locale is a separate switch, `-lang <code>`, space-separated, following NS-15 (`-lang de`, or `--lang=de` since 2026-12-12): `git commit -help/i -lang de` or `git help/i commit -lang de`.
 A token that looks like a locale in the namespace slot (`help/de`, `-help/de`) is an unknown mode (CH-16). A did-you-mean suggestion SHOULD point at `-lang de` (or the corresponding code), not treat the token as a locale.
 See CH-10 for how `-lang` fits locale resolution.
 +
@@ -159,11 +159,11 @@ Conflicting or duplicate keys are the same error.
 The reason to keep this strict: `-help/i` opens a viewer, `-help/json` prints JSON on stdout, and `-help/text` prints boxed text; there is no defined product for combining them, and commas in a key existed only to mix in a locale, which now lives on `-lang`.
 
 **PROPOSED: `-lang` is a reserved global switch.** (The full `-lang` specification, both readings, code forms and errors, is <<ch-29>>.)
-NS-15 does not currently have a reserved-*name* list for hyphen switches. What it reserves is *forms*: repeated dashes (`--x`, `---x`) are reserved and MUST NOT be given a meaning yet (xref:concept-command-namespace.adoc#reserved-repeated-dash[NS-15 repeated `-`]), and it splits sigils: `-` is contextual and may depend on position (NS-7), while `+` free flags mean the same everywhere and are order-independent (NS-7; xref:standard-grammar.adoc[SOS grammar]).
+NS-15 does not currently have a reserved-*name* list for hyphen switches. It fixes *forms*: `-x` is short, `--long` is long, a bare `--` ends options, and three or more dashes are a usage error (xref:concept-command-namespace.adoc#reserved-repeated-dash[NS-15]). It also splits sigils: `-` is contextual and may depend on position (NS-7), while `+` free flags mean the same everywhere and are order-independent (NS-7; xref:standard-grammar.adoc[SOS grammar]).
 This proposal adds `-lang` as a reserved global hyphen switch in that (today missing) name list: any tool MAY honour it as the language of its own output; help MUST honour it first (CH-10); a tool MUST NOT reuse `-lang` for any other purpose.
 The decided spelling is `-lang` with a space-separated value, not `+lang`. `+lang` would fit the existing NS-7 free-flag mechanism more neatly for "same meaning everywhere, order does not matter," but it would not match the decided example `git commit -help/i -lang de`.
 +
-**PROPOSED: position.** `-lang` may appear before or after the help token (`git commit -lang de -help/i` and `git commit -help/i -lang de` are the same). It does not use the `+` order-free marker. A missing value, a repeated `-lang`, or `-lang=` is a usage error (NS-15: no `=` on hyphen switches).
+**PROPOSED: position.** `-lang` may appear before or after the help token (`git commit -lang de -help/i` and `git commit -help/i -lang de` are the same). It does not use the `+` order-free marker. A missing value, a repeated `-lang`, or an empty `--lang=` is a usage error.
 +
 **PROPOSED: relation to CH-10.** Locale resolution is: (1) `-lang <code>` if present; (2) otherwise the process locale, as prohelp does today (OS locale / `LANG` / `LC_ALL`); (3) English, if the requested or detected locale is missing from the help document. `-lang` with an unknown or unsupported code still falls back to English (CH-10) and SHOULD say so on stderr.
 
@@ -434,7 +434,7 @@ The page SHOULD be a top-level help section named `compatibility`, so it is reac
 == Output language (`-lang`)
 
 [[ch-29]]
-CH-29:: **DECIDED (Ryan, 2026-12-05): the switch.** The language a tool answers in is chosen with a separate `-lang <code>` switch, space-separated, following NS-15 (a hyphen switch takes its value as the next argument and MUST NOT use `=`). It is not a help mode key (CH-27), not the `?:` colon suffix and not a glued key. It is the *output* language; the language the user types command words in is a different setting, set by the `lang` command (xref:standard-shell-input-language.adoc[Input language]). Neither reads the other.
+CH-29:: **DECIDED (Ryan, 2026-12-05): the switch.** The language a tool answers in is chosen with a separate `-lang <code>` switch, space-separated, following NS-15 (`-lang de` or `--lang=de`). It is not a help mode key (CH-27), not the `?:` colon suffix and not a glued key. It is the *output* language; the language the user types command words in is a different setting, set by the `lang` command (xref:standard-shell-input-language.adoc[Input language]). Neither reads the other.
 
 [source,abnf]
 ----
@@ -527,7 +527,7 @@ _Prohelp gap:_ prohelp does not read the dispatcher, so it cannot check this; th
 CH-9:: A tool that declares a non-strict style MUST state it in its top-level help (CS-2).
 
 CH-10:: Help SHOULD be localized when the tool ships other languages, and MUST fall back to English when the requested locale is missing.
-The explicit override is `-lang <code>`, space-separated, following NS-15 (no `=` on hyphen switches), for example `git commit -help/i -lang de` or `git help/i commit -lang de` (<<ch-27>>).
+The explicit override is `-lang <code>`, space-separated, following NS-15 (`--lang=de` also works), for example `git commit -help/i -lang de` or `git help/i commit -lang de` (<<ch-27>>).
 When `-lang` is absent, the tool SHOULD use the process locale (OS locale / `LANG` / `LC_ALL`, as prohelp does today).
 The switch, its accepted code forms, its errors and both readings of its scope (help-only or a reserved global switch) are specified in <<ch-29>>.
 +
@@ -565,7 +565,7 @@ Nested commands follow the same pattern (`<tool> ? <c> <sub>`).
 +
 _Prohelp today:_ `<tool> ? <c>` and `<tool> help <c>` resolve `<c>` as a section path in the document. With the prohelp-cli folder model, `help/<version>/<c>/help.sdl` mirrors the command and subdirectory names are the navigation tokens.
 +
-_Prohelp gap (NS-15):_ prohelp does not yet warn when a help document or tool declares a `--` spelling (build time), or when a user types `--help` / `--?` (run time, CD-13 format on stderr, naming `-help` / `-?`). xref:concept-command-namespace.adoc#option-syntax[NS-15] requires both of a conforming framework.
+_Prohelp (0.5.0, NS-15):_ `prohelp check` fails a help document whose declared options break xref:concept-command-namespace.adoc#option-syntax[NS-15] (three or more dashes, names that are not lower-case kebab-case, letter-hyphen names, a long name that reads as a bundle of declared shorts) or whose examples use `---x` or bare `?`. `--long` spellings are not warned about.
 +
 _Prohelp gap:_ `intercept` only inspects the first argument, so `<tool> <c> -help` (or the legacy `<tool> <c> --help`) is not intercepted. Until prohelp handles a trailing trigger, the tool MUST map `<c> -help` to the `<c>` section itself.
 
@@ -609,7 +609,7 @@ The field names are a public interface (CO-13).
 _Prohelp gap:_ prohelp has no JSON output. Until it does, this rule is *provisional*: a tool is not marked non-conforming for missing it, and the field set above is the requirement for prohelp to implement.
 
 [[ch-25]]
-CH-25 (PROVISIONAL):: The JSON help of CH-23 SHOULD describe options precisely enough for shell tooling. Each option object carries `name`, `aliases`, `summary`, and when they apply: `levels` (an array whose entry _i_ is the meaning of the option at the _i_-th declared level; with the DECIDED level-as-value rule, 2026-12-05, the entries are keyed by the level value, `-clean 1`, `-clean 2`, `-clean high`, and a `level` switch also carries `"type": "level"` and its accepted `values`; the older `!`-count reading applies only to the optional Plus Shell shorthand), `operand` (`name`, `type` one of `path`, `file`, `dir`, `string`, `int`, `enum`, and `values` for `enum`) and `children` (options one dash deeper under the NS-15 hierarchy candidate, nested to any depth). Each command carries `operands` with the same `name`/`type`/`values` shape, options that apply everywhere go in `global_options`, and the document carries the tool `version` so consumers can cache it per version. Provisional until the repeated-dash question (NS-15) is decided and prohelp emits it.
+CH-25 (PROVISIONAL):: The JSON help of CH-23 SHOULD describe options precisely enough for shell tooling. Each option object carries `name`, `aliases`, `summary`, and when they apply: `levels` (an array whose entry _i_ is the meaning of the option at the _i_-th declared level; with the DECIDED level-as-value rule, 2026-12-05, the entries are keyed by the level value, `-clean 1`, `-clean 2`, `-clean high`, and a `level` switch also carries `"type": "level"` and its accepted `values`; the older `!`-count reading applies only to the optional Plus Shell shorthand), `operand` (`name`, `type` one of `path`, `file`, `dir`, `string`, `int`, `enum`, and `values` for `enum`) and `children` (options nested under it with the `/` path form, `--video/codec`, to any depth). Each command carries `operands` with the same `name`/`type`/`values` shape, options that apply everywhere go in `global_options`, and the document carries the tool `version` so consumers can cache it per version. Provisional until prohelp emits it.
 
 [[ch-26]]
 CH-26:: A tool SHOULD generate shell completions from the same help source: `<tool> completions zsh|bash|fish|pwsh` prints a completion script for that shell on stdout. This is the baseline. An OPTIONAL shell companion (xref:ROOT:concept-command-namespace.adoc#shell-companion[NS-15 shell companion]) may add more on top for interactive bash and zsh, but a tool MUST NOT depend on one.
@@ -656,7 +656,7 @@ Each belongs in `FreeCLI/prohelp` (or prohelp-cli where noted); until then the t
 * [ ] Namespace-form help modes (`help/i`, `-help/i`, `help/interact`, `help/interactive`, `help/pane`, `-help/json`, and the other CH-27 spellings) are accepted, `interactive` without a warning; locale is `-lang <code>`; the colon form and glued `?i` keys are not the supported spelling (CH-10, CH-27).
 * [ ] A compatibility/incompatibilities help page (or section named `compatibility`) has the required sections of CH-28 (verified-on, unavailable spellings, always-works, legacy lowering), covers glob `?`, history `!`, PowerShell dotted splitting, Git Bash one-letter `/` rewrites and, where shown, the bash arrow danger, and does not teach `~` as a fallback (CH-28).
 * [ ] `-lang <code>` accepts BCP 47, `en_us` and hyphenless codes; resolves `-lang`, then the OS locale, then English; rejects `-lang=de`, a missing or repeated value and a malformed code with exit `2`; falls back to English with a notice for an unsupported code (CH-29).
-* [ ] Intensity options are `level`-typed switches (`-clean 2`, `-verbose 0`; NS-15): the next token is the level only if it is in the declared enum, `0` means disabled, and `-clean2` or `-clean=2` is a usage error.
+* [ ] Intensity options are `level`-typed switches (`-clean 2`, `-verbose 0`; NS-15): the next token is the level only if it is in the declared enum, `0` means disabled, and `-clean2` is a usage error (`--clean=2` is the same as `--clean 2`).
 * [ ] The CH-27 error cases of the error table (unknown mode, prefix, two modes, commas, empty key, `-h/i`) exit `2` with the stated messages.
 * [ ] Every dispatch error names a working help command (CH-24).
 * [ ] JSON help carries option levels, operand types and children (CH-25, provisional).

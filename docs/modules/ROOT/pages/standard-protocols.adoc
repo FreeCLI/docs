@@ -5,7 +5,7 @@ Compliance with SOS requires implementing specific interaction patterns.
 
 == The "Safety-Valve" Protocol
 
-Every compliant tool must implement a `-dry-run` flag (single-dash, xref:concept-command-namespace.adoc#option-syntax[NS-15]; `--dry-run` is a deprecated legacy alias).
+Every compliant tool must implement a `--dry-run` flag (xref:concept-command-namespace.adoc#option-syntax[NS-15]; `-dry-run` is the same option).
 
 === Interaction Requirements
 

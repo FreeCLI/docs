@@ -115,9 +115,8 @@ Before it exits it MUST print: that the instance is running in the background an
 
 SM-7:: `-listen` MUST keep the instance in the terminal where the command was typed and MUST print output there as it happens.
 The instance MUST still be registered with the manager, with mode `listen`.
-Help MUST show `-listen`.
+Help SHOULD show `--listen`; `-listen` is the same declared option.
 The spelling follows xref:concept-command-namespace.adoc#option-syntax[NS-15].
-`--listen` is the legacy alias and MUST NOT be the spelling help teaches.
 
 SM-8:: The manager MUST record each instance as `detached` or `listen`.
 

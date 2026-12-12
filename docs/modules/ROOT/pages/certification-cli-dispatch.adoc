@@ -65,20 +65,30 @@ Run each case with default settings (and again with `-strict` for the *Migrating
 | `-zzqx` named as unknown
 | CD-8
 
-| `<tool> -xvz`, where `-x`, `-v` and `-z` exist and `-xvz` does not
+| `<tool> -xvz`, where `-x`, `-v` and `-z` exist and no long option `xvz` does
+| as for `-x -v -z`
+| the same result as `<tool> -x -v -z` (a GNU bundle of declared shorts)
+| xref:concept-command-namespace.adoc#option-syntax[NS-15]
+
+| `<tool> --verb`, where `--verbose` exists
 | 2
-| `-xvz` named as an unknown option (not run as `-x -v -z`); the error shows `-x-v-z`
-| CD-8, xref:concept-command-namespace.adoc#option-syntax[NS-15]
+| `--verb` named as unknown; long names are not abbreviated
+| CD-8, NS-15
 
 | `<tool> -d-zzqx` and `<tool> -x-zzqx-run`
 | 2
 | the token named as an invalid option
 | CD-8, NS-15
 
-| `<tool> --help`, if the tool still accepts the deprecated `--` alias
+| `<tool> --help`
 | 0
-| help on stdout; on stderr a CD-13 warning that names `-help` and says the spelling is deprecated (the framework's build of the tool also warned for every declared `--` spelling)
-| CD-13, NS-15
+| help on stdout, the same as `-help`; nothing on stderr
+| CH-1, NS-15
+
+| `<tool> ---help`
+| 2
+| the token named as an invalid option (three or more dashes)
+| CD-8, NS-15
 
 | `<tool> -<option>~` (retired intensity fallback), also with `-quiet`
 | 2

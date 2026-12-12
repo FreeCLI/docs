@@ -61,7 +61,7 @@ CD-7:: Unexpected input MUST be rejected, including by tools that take no argume
 A tool or GUI launcher that accepts no positional arguments or flags MUST exit with an error (usage code `2`, message on stderr) when it receives any, instead of silently ignoring them, so users know there is no hidden surface.
 
 CD-8:: Unknown flags, surplus positional arguments, and missing required arguments MUST be errors under the same rules as CD-1: name the offending input, point to help (xref:standard-cli-help.adoc[CH-18], xref:standard-cli-help.adoc[CH-24]), write to stderr, exit `2`.
-Options follow the single-dash syntax of xref:concept-command-namespace.adoc#option-syntax[NS-15]. A token that looks bundled (`-xvz`) MUST be read as one long option name; if the tool has no such option it is an unknown flag under this rule, and the error SHOULD show the explicit group (`-x-v-z`) when every letter is a known short alias. A token whose name is a single letter followed by a hyphen and a longer word (`-d-lang`, `-x-dry-run`) is illegal and MUST be a usage error naming the token. A lone `-` is an operand, not a flag.
+Options follow xref:concept-command-namespace.adoc#option-syntax[NS-15] (DECIDED 2026-12-12): `-x` short, `--long` and `--long=value` long, `-long` for a declared long name, bare `--` ends options and a lone `-` is an operand. These MUST be usage errors under this rule, naming the token: an abbreviated long name (`--verb` for `--verbose`; the error SHOULD name the full option), a short option with an attached value (`-ofile`), a token with three or more dashes (`---x`), and a letter-hyphen name that is not a group of declared shorts (`-d-lang`, `-x-dry-run`). `-xvz` is a bundle only when every letter is a declared short and no long option is named `xvz`; otherwise it is the long option `xvz` or an unknown flag.
 
 == Wrappers and drop-in replacements
 
@@ -213,7 +213,7 @@ $ echo $?
 ----
 
 Next major version (CD-12, CD-15): the strict error above is the default for `redub foo`; `redub run foo` is the only way to run the package.
-(The version number `2.0`, the `-strict` flag and the `REDUB_STRICT` variable are illustrative; each project names its own. The example uses the single-dash form of xref:concept-command-namespace.adoc#option-syntax[NS-15]; redub itself still uses GNU `--` options today.)
+(The version number `2.0`, the `-strict` flag and the `REDUB_STRICT` variable are illustrative; each project names its own. Both `-strict` and `--strict` are valid under xref:concept-command-namespace.adoc#option-syntax[NS-15].)
 
 For comparison, current `dub` rejects an unknown first word with `Unknown command` and exit code `1`.
 Its one remaining word-level implicit form is a file shortcut: if `./foo` or `./foo.d` exists, `dub foo` runs that file as a single-file package (`dub run --single`), so a local file can shadow the command line.

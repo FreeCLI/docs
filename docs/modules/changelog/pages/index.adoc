@@ -2,6 +2,12 @@
 
 == 2026-12-12
 
+=== Option syntax: GNU base, `--long` is first-class (NS-15)
+
+* xref:ROOT:concept-command-namespace.adoc#option-syntax[NS-15] is rewritten (DECIDED 2026-12-12, Ryan), superseding the 2026-12-05 rules. `-x` is a short option and `--long` a long option, with `--long=value`; `-long` also works for a declared long name. `--long` is no longer deprecated, and frameworks no longer warn about it. Bundles: `-x-v-z` and `-x,v,z` always; `-xvz` only when every letter is a declared short and no long option has that name, and a long name that reads as a bundle of declared shorts fails the build-time check. A bare `--` ends options in Plus Shell native syntax and legacy shells alike; a lone `-` is stdin/stdout. Nesting uses `/` (`--video/codec x264`); the dash-depth and dash-count candidates are withdrawn.
+* Deliberate breaks from GNU: long names are never abbreviated, short options take no attached value (`-ofile`), and three or more dashes are a usage error (CD-8). Why: users learn one set of rules, and the standard departs from GNU only where following it has a lasting cost.
+* Also updated: xref:ROOT:standard-grammar.adoc[SOS grammar], xref:ROOT:standard-cli-help.adoc[CH-1, CH-25, CH-29], xref:ROOT:standard-cli-dispatch.adoc[CD-8], the CLI Dispatch and about certification tables, `--dry-run` in protocols and `--listen` in the service manager. prohelp 0.5.0 implements the rules and `prohelp check` enforces them.
+
 === OSO names become SOS
 
 * The standard keeps the SOS name and drops OSO: Plus Shell's native syntax mode is `sos`, the input-language link scheme is `sos-lang:`, the certification build-metadata prefix is `+sos1.0.0`, and shell-side variables use `SOS_*` (the `OSO_*` names are still read for one release). The command-namespace config paths are `./.freecli/` and `~/.config/freecli/`, not `./.sos/` or `~/.config/sos/` (examples only; no code reads them yet). The docs app shows the `{FreeCLI}` mark, and `sos-validator-core` exports `SOS_CERTIFICATION_MARK` (`OSO_CERTIFICATION_MARK` stays as a deprecated alias for one release).

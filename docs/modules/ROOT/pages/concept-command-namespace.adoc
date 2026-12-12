@@ -59,75 +59,92 @@ NS-14:: An overlay (venv activation, a version switch, a project pin) SHOULD be 
 [#option-syntax]
 == Option syntax (NS-15)
 
-NS-15:: A conforming tool's own options MUST use a single dash (`-`), read by these rules. `-` options are the contextual flags of NS-7: their meaning depends on the verb and their order matters (`install -npm <pkgname>`). The rules apply to any argument that starts with `-` and is not exactly `-` (a switch; bare words are values or bare-word nodes, <<token-kinds>>); the `+` free (non-contextual) flags of NS-7 are not affected.
+*DECIDED 2026-12-12 (Ryan), superseding the 2026-12-05 rules.* NS-15 starts from the GNU conventions most command-line users already know and breaks from them only where the cost of following them lasts. People learn one set of rules, and the rules work the same in Plus Shell native syntax and in legacy shells. The 2026-12-05 decision that retired `--` in Plus Shell native syntax is reversed (<<double-dash-retired>>).
+
+NS-15:: A conforming tool's own options MUST be read by these rules. They are the contextual flags of NS-7: their meaning depends on the verb and their order matters (`install --npm <pkgname>`). The rules apply to any argument that starts with `-` (a switch; bare words are values or bare-word nodes, <<token-kinds>>). The `+` free (non-contextual) flags of NS-7 are not affected.
 +
-. `-word` is a *long option*. A word is two or more characters, and hyphenated words are allowed: `-version`, `-dry-run`, `-strict-dispatch`.
-. A *short alias* is a single letter: `-v`. A short alias and a long option MAY name the same option (`-v` and `-version`).
-. There is *no implicit bundling*. `-xvz` MUST be read as the long option named `xvz`, never as `-x -v -z`.
-. *Explicit grouping* is single letters joined by hyphens: `-x-v-z` means the switches `x`, `v` and `z`. Every part of a group MUST be one letter.
-. A long option name MUST NOT start with a single letter followed by a hyphen (`-d-lang`, `-f-stop`, `-f-number`); spell it `-dlang`, `-fstop`, `-fnumber`. A token that starts like a group and continues with a longer word (`-d-lang`, `-x-dry-run`) MUST be a usage error (xref:standard-cli-dispatch.adoc[CD-8]: stderr, exit `2`).
+. `-x` is a *short option*: one letter or digit. `-v`.
+. `--long` is a *long option*: a lower-case kebab-case word of two or more characters. `--version`, `--dry-run`. `--long=value` is also accepted. A short option and a long option MAY name the same option (`-v` and `--version`).
+. `-long` (one dash) is also accepted, for people used to PowerShell and Go. The tool reads it against its declared options: if `long` is a declared long name, `-long` means that option.
+. *GNU bundling* (`-xvz` meaning `-x -v -z`) is allowed only when every letter is a declared short option and the tool declares no long option named `xvz`. A long name that could also be read as a bundle of the tool's own declared short options MUST fail the framework's build-time check (for example `prohelp check`), so the ambiguity never reaches run time.
+. *Explicit bundles* `-x,v,z` and `-x-v-z` always mean bundling. Plus Shell accepts both. PowerShell rejects an unquoted `-x,v,z`, so documentation and help show `-x-v-z` or separate flags, never a bare `-xvz`.
+. A long name MUST NOT start with a single letter followed by a hyphen (`-d-lang`, `-f-stop`), because it collides with the explicit group form. Spell it `--dlang`, `--fstop`. A token that starts like a group and continues with a longer word (`-d-lang`, `-x-dry-run`) is a usage error (xref:standard-cli-dispatch.adoc[CD-8]: stderr, exit `2`).
+. A bare `--` ends options: everything after it is an operand. This holds in Plus Shell native syntax and in legacy shells.
 . A lone `-` is an operand, not an option (stdin or stdout, as in `-f -`), and MUST stay legal.
+. Nesting uses the `/` path form (`--video/codec x264`, <<namespace-separator>>). Help output indents child options under their parent.
+. Negation uses `--no-<name>` (`--no-color`). Option names are lower-case kebab-case.
 +
-`--long` is a deprecated legacy alias, scheduled for deletion in the next major revision of the standard; frameworks MUST warn about it at build time and at run time (<<legacy-double-dash>>). Repeated dashes (`--x`, `---x`) are reserved for a future meaning, which is OPEN (<<reserved-repeated-dash>>). Documentation and examples MUST use the single-dash form.
+*Deliberate breaks from GNU.*
 +
-*DECIDED 2026-12-05 (Ryan): in Plus Shell native syntax the `--` prefix is retired* (<<double-dash-retired>>). Native syntax has no `--long`, no `--x` / `---x` depth and no bare `--` end-of-options marker; the legacy-shell rules above are unchanged. The legacy form of records and nesting uses `/` as the separator (<<namespace-separator>>).
+* No unique-prefix abbreviation: `--verb` is not `--verbose`; it is an unknown option.
+* No attached values on short options: `-ofile` is invalid. Write `-o file` or `--out=file`.
+* Three or more dashes (`---x`) are a usage error (CD-8: stderr, exit `2`). Dash count carries no other meaning (<<reserved-repeated-dash>>).
++
+Documentation and examples may use `--long` or `-x`. Prefer `--long` for long names, the GNU-familiar form. `-version` and `-help` with one dash stay valid aliases.
 
 === Grammar
 
-Split the text after the leading `-` on `-` into parts. The first part decides:
-
 [source,text]
 ----
-token   = "-"                              ; operand (stdin/stdout), NS-15 item 6
-        | "-" letter                       ; short alias            -v
-        | "-" letter 1*("-" letter)        ; explicit group         -x-v-z
-        | "-" word *("-" part)             ; long option            -version, -dry-run, -xvz
-        | "--" ...                         ; legacy shells only: deprecated alias of "-"; retired in Plus Shell native (see below)
-        | "-" word 1*( "/" key )           ; legacy form of a record or nested option, -video/codec (see "Slash namespace separator")
-key     = word
+token   = "-"                              ; operand (stdin/stdout)
+        | "--"                             ; end of options; the rest are operands
+        | "-" letter                       ; short option             -v
+        | "-" letter 1*("," letter)        ; explicit bundle          -x,v,z
+        | "-" letter 1*("-" letter)        ; explicit bundle          -x-v-z
+        | "-" 2*letter                     ; GNU bundle if every letter is a declared short
+                                           ; and no long option has that name; else a long option
+        | "--" name [ "=" value ]          ; long option              --dry-run, --out=file
+        | "-" name [ "=" value ]           ; long option, if name is declared
+name    = word *( "/" word )               ; nesting: --video/codec
+word    = part *( "-" part )               ; lower-case kebab-case, two or more characters
 letter  = %x61-7A / DIGIT                  ; one character
-word    = 2*( %x61-7A / DIGIT )            ; two or more characters
 part    = 1*( %x61-7A / DIGIT )
-; anything else whose first part is one letter
-; (a letter, then a part of two or more characters) is a usage error
+; three or more dashes, a letter-hyphen name (-d-lang), an abbreviated long name
+; and a short option with an attached value (-ofile) are usage errors
 ----
 
-Later one-letter parts inside a long name (`-ipv-4`) are legal; only the *first* part decides between group and long name.
-
-*OPEN:* Ryan has not decided whether `-ipv-4` style names are allowed. Until he does, the grammar above stands and they are legal.
+Later one-letter parts inside a long name (`--ipv-4`) are legal; only the *first* part decides between a group and a long name.
 
 === Examples
+
+The tool in these examples declares `-x`, `-v`, `-z`, `-o`, `--verbose`, `--out` and `--dry-run`.
 
 [cols="1,1,3"]
 |===
 |Token |Legal? |Meaning, or the error (stderr, exit `2`, CD-8)
 
-|`-version` |yes |long option `version`
-|`-dry-run` |yes |long option `dry-run`
-|`-v` |yes |short alias `v` (MAY be the same option as `-version`)
-|`-x-v-z` |yes |switches `x`, `v` and `z`
-|`-xvz` |yes |long option `xvz`. If the tool has no such option: `error: unknown option '-xvz'` / `  to pass -x, -v and -z, write: -x-v-z` / `  see: <tool> -help`
+|`--verbose` |yes |long option `verbose`
+|`-verbose` |yes |long option `verbose` (declared long name, one dash)
+|`--out=file` |yes |long option `out` with the value `file`
+|`--dry-run` |yes |long option `dry-run`
+|`--no-color` |yes |negation of `color`, if declared
+|`-v` |yes |short option `v`
+|`-xvz` |yes |`-x -v -z`: every letter is a declared short and there is no long option `xvz`
+|`-x-v-z`, `-x,v,z` |yes |`-x -v -z`, always
 |`-f -` |yes |`-f` with the operand `-` (stdin or stdout)
-|`-fstop` |yes |long option `fstop`
-|`-f-stop` |no |`error: invalid option '-f-stop': a one-letter part followed by '-' starts a group` / `  did you mean: -fstop, or -f -stop` / `  see: <tool> -help`
-|`-d-lang` |no |same error; did you mean `-dlang`
-|`-x-dry-run` |no |`error: invalid option '-x-dry-run': mixes the switch -x with the long option -dry-run` / `  write: -x -dry-run` / `  see: <tool> -help`
-|`--help` |deprecated |legacy alias of `-help` if the tool still accepts it; warns on stderr (`use: <tool> -help`); scheduled for deletion in the next major revision of the standard
-|`---help` |reserved |no meaning yet (OPEN); a tool MUST NOT define one
+|`-- -file.txt` |yes |end of options; `-file.txt` is an operand
+|`--verb` |no |`error: unknown option '--verb': long names are not abbreviated; did you mean '--verbose'?`
+|`-ofile` |no |`error: invalid option '-ofile': short options take no attached value; write -o file or --out=file`
+|`-d-lang` |no |`error: invalid option '-d-lang': a letter-hyphen name collides with an explicit group; write --dlang`
+|`-x-dry-run` |no |`error: invalid option '-x-dry-run': mixes the switch -x with the long option --dry-run` / `  write: -x --dry-run`
+|`---help` |no |`error: invalid option '---help': three or more dashes are not an option`
 |===
 
 === Why
 
-* *Bundling reads as a word.* tar's `-xvz` packs three switches into something that looks like a command named `xvz` ("what is xvz, are we x-vizzing it?"). Under NS-15 a token always means what it spells.
-* *Grouping needs a visible separator that survives every shell.* A colon (`-:xvz`) never reads as grouping; quotes (`-"xvz"`) are stripped by the shell; `;` ends a command; parentheses need quoting in bash and PowerShell. A hyphen between single letters is plain, typeable and unquoted everywhere.
-* *Letter-hyphen names are ambiguous.* Cabal's `-f-foo` means "disable flag foo", which is exactly the `-f -foo` versus `-f-foo` ambiguity this rule removes; GHC avoids it with `-fno-foo` and `-XNoFoo`. Banning a leading letter-hyphen keeps every group unambiguous.
+* *Learn once.* Most command-line users already know GNU options: `-x`, `--long`, `--long=value`, `--` and `-` as stdin. Keeping that base means FreeCLI tools need no new habits for the common cases. The 2026-12-05 single-dash rule asked every user to unlearn `--long`, for little gain.
+* *Break only where the cost lasts.* Prefix abbreviation lets a script break when a tool adds a new option with the same prefix. Attached short values (`-ofile`) make `-ofile` ambiguous with a bundle. Dash counts beyond two have never had an agreed meaning. These three are dropped.
+* *Bundles are checked, not guessed.* tar's `-xvz` looks like a word. Bundling is allowed only when the tool's own schema says every letter is a short option and no long option has that name, and the build-time check rejects names that could be read both ways. Explicit `-x-v-z` is always available.
+* *Grouping needs a visible separator that survives every shell.* A hyphen between single letters is plain, typeable and unquoted everywhere. A comma also works in Plus Shell and most POSIX shells, but PowerShell rejects it unquoted.
+* *Letter-hyphen names are ambiguous.* Cabal's `-f-foo` means "disable flag foo", the `-f -foo` versus `-f-foo` ambiguity this rule removes; `--no-<name>` is the negation form instead.
+
 
 [#token-kinds]
 === Token kinds and bare-word nodes (decided)
 
 Decided 2026-10-26 (Ryan). A FreeCLI command line has exactly three kinds of token:
 
-. *Switches*: tokens that start with `-` (and are not exactly `-`), read by the NS-15 rules above (`-version`, `-v`, `-x-v-z`). The `+` free flags of NS-7 are a separate sigil and are unchanged.
+. *Switches*: tokens that start with `-` (and are not exactly `-` or `--`), read by the NS-15 rules above (`--version`, `-v`, `-x-v-z`). The `+` free flags of NS-7 are a separate sigil and are unchanged.
 . *Values*: bare strings, such as operands and option arguments (`<pkgname>`, `file.txt`, the `-` operand).
 . *Bare-word nodes*: subcommands such as `help` and `commit`, written without a sigil.
 
@@ -166,7 +183,7 @@ This keeps `<command> help` valid alongside `-help`, and reconciles xref:standar
 *Hyphen-leading values (DECIDED 2026-11-29, Ryan).* Bare hyphen-leading tokens are banned as input values. In `plush`, a hyphen-leading value MUST be written in double quotes (`-output "-final.mkv"` instead of `-output : -final.mkv`), which is visually clearer than `:`. In legacy shells (bash/zsh) where quotes are stripped before argv, positional hyphen-leading values still fall back to `:` or `./`. Future shell scripting SHOULD pass structured data instead of relying on text-based string parsing.
 
 [#switch-kinds]
-*Switch values (DECIDED 2026-10-26, Ryan; reverses the earlier `=` rule).* Hyphen switches take their values space-separated, never with `=`, for predictability. `ls -r -depth 5 Z:/code` is the headline example: `-r` is a plain switch, `-depth` is a value switch whose value is `5`, and `Z:/code` is the operand. Because the namespace says `-depth` takes one value and `-r` takes none, nothing is ambiguous.
+*Switch values (DECIDED 2026-10-26, Ryan; amended 2026-12-12).* Switches take their values space-separated (`--depth 5`). Since 2026-12-12 a long option also accepts `--name=value` (NS-15). A short option takes no attached value and no `=`: `-o file`, never `-ofile`. `ls -r --depth 5 Z:/code` is the headline example: `-r` is a plain switch, `--depth` is a value switch whose value is `5`, and `Z:/code` is the operand. Because the namespace says `--depth` takes one value and `-r` takes none, nothing is ambiguous.
 
 *Switch kinds (conceptual).* The function-like versus variable-like distinction stays as a way to think about switches, but it no longer changes the syntax:
 
@@ -186,14 +203,14 @@ Both are written the same way; what matters to the parser is the arity the names
 |Example (where) |Kind |Note
 
 |`install -npm <pkgname>` (NS-7, NS-15, repeated-dash section; command-namespace `spec.adoc`, `provisional.adoc`, `CHANGELOG.adoc`) |function-like |a switch, then an operand
-|`install --prefer-npm prettier` (`provisional.adoc`, repeated-dash row) |function-like |`prettier` is the operand of `install`
-|`vcs --verbose status` (`provisional.adoc`, repeated-dash row) |function-like |no value; `status` is a node
-|`install -clean`, `--clean`, `---clean` (danger gate) |function-like |no value
+|`install --prefer-npm prettier` (`provisional.adoc`) |function-like |`prettier` is the operand of `install`
+|`vcs --verbose status` (`provisional.adoc`) |function-like |no value; `status` is a node
+|`install --clean` (danger gate) |function-like |no value. `---clean` is a usage error (NS-15)
 |`<tool> -strict zzqx` (xref:certification-cli-dispatch.adoc[CLI Dispatch certification]) |function-like |no value; `zzqx` is an unknown command
 |`git remote add -name x` (order and scope, above; changelog; command-namespace `spec.adoc`) |variable-like |value switch, 1 value
 |`-output out.mkv` in `encode -codec x264 --crf 23 --preset slow -output out.mkv` (changelog; `provisional.adoc`, hierarchy candidate) |variable-like |value switch, 1 value
-|`--crf 23`, `--preset slow` (same example; `encode --crf 23` in the hierarchy candidate) |variable-like |value switches; children of `-codec` under the OPEN hierarchy candidate
-|`-codec x264` (same example) |OPEN |a value switch, but also the parent of `--crf` and `--preset` under the hierarchy candidate. Suggestion (not decided): a third kind, a *scoped variable*, that both takes a value and opens a scope for the child switches after it (`-codec x264 --crf 23`)
+|`--crf 23`, `--preset slow` (same example) |variable-like |value switches. Nested under `--codec` they are written `--codec/crf 23` (NS-15, `/` form); the dash-depth child form is withdrawn
+|`-codec x264` (same example) |variable-like |a value switch. Its settings nest with `/` (`--codec/crf 23`), not with extra dashes
 |===
 
 *Help paths (DECIDED 2026-10-26, Ryan).* Help is help-first. The primary mode is shell-level `help <path>` (prohelp), which serves help for every command from the help resources tools ship. Under shell-level help the path tokens are values naming a namespace path: in `help git commit`, `git` and `commit` are values. `<command> help` and `-help` are compatibility paths to the same resource.
@@ -291,19 +308,18 @@ So documentation, help and completions MUST show only the long forms (two letter
 *A leading `/` is reserved for paths (DECIDED, Ryan, 2026-12-05).* A token that starts with `/` is a path (or, for a legacy tool, one of its own Windows-style switches). A conforming shell or parser MUST NOT give such a token any other meaning: no built-in command, no language switch, no mode. Real paths win. The earlier idea of a `/en` input-language built-in was considered and dropped for this reason (xref:standard-shell-input-language.adoc#il-not-adopted[Input language, Not adopted]). The infix `/` of this section and a leading `/` are different positions and do not interact: `-video/codec` is a switch with a namespace path; `/video/codec` is a path.
 
 [#double-dash-retired]
-=== The `--` prefix is retired in Plus Shell native syntax (decided)
+=== `--` in Plus Shell native syntax (decided)
 
-*Status: DECIDED (Ryan, 2026-12-05).* In Plus Shell's native (`sos`) syntax there are no `--` tokens: no GNU-style `--long`, no `--x` / `---x` repeated-dash depth or intensity, and no bare `--` end-of-options marker. Scope comes from the schema and from where a token sits, not from how many dashes it has; hyphen-leading values are quoted (`-output "-final.mkv"`, DECIDED 2026-11-29).
+*Status: DECIDED (Ryan, 2026-12-12), reversing the 2026-12-05 retirement.* Plus Shell native (`sos`) syntax reads options by the same NS-15 rules as legacy shells: `--long` and `--long=value` are long options, and a bare `--` ends options. Hyphen-leading values may still be quoted in Plus Shell (`--output "-final.mkv"`, DECIDED 2026-11-29), and after `--` they need no quoting.
 
-* *Legacy shells are unchanged.* On the legacy path `--long` stays a deprecated alias with the warnings of <<legacy-double-dash>> until its removal date, and a bare `--` may still end options there. Tool libraries keep accepting it with a warning; positional hyphen-leading values still fall back to `:` or `./`.
-* *Effect on the candidates below.* Candidate A (intensity by repeated dashes) and Candidate B (hierarchy by dash depth) both need repeated dashes, so neither applies to native syntax. Candidate B's job is done by records and the `/` form above; intensity is a level value (<<intensity-level>>; the `!` suffix survives only as an optional Plus Shell shorthand, <<intensity-suffix>>). Whether the legacy text of Candidate B is formally withdrawn, or kept until a prototype of records exists, is OPEN (schema-first seed, D19).
-* *Considered and rejected, not decided:* modifier tokens spelled `--1` to `--9`, `--low`, `--med`, `--high` and `--0`. They depend on the retired prefix and are not adopted.
-* *DECIDED (Ryan, 2026-12-05):* an intensity *level* is the switch's own value (`-clean 2`, `-clean high`, `-verbose 0`, with a shared level type of 0 to 9 plus `low` / `med` / `high`, 0 meaning off). It replaces repeated-switch and dash-count intensity. See <<intensity-level>>.
+* *Dash depth is withdrawn.* `--x` is a long option, not a child, and `---x` is a usage error. Nesting uses `/` (<<namespace-separator>>); intensity is a level value (<<intensity-level>>; the `!` suffix survives only as an optional Plus Shell shorthand, <<intensity-suffix>>).
+* *Considered and rejected:* modifier tokens spelled `--1` to `--9`, `--low`, `--med`, `--high` and `--0`. They would read as long options and are not adopted.
+* *DECIDED (Ryan, 2026-12-05):* an intensity *level* is the switch's own value (`--clean 2`, `--clean high`, `--verbose 0`, with a shared level type of 0 to 9 plus `low` / `med` / `high`, 0 meaning off). See <<intensity-level>>.
 
 [#intensity-level]
 === Intensity is a level value (decided)
 
-*Status: DECIDED (Ryan, 2026-12-05, relayed by D Lang).* A switch's intensity is its own typed value, not a count of dashes, a repeated switch or a suffix character. The value type is a shared, schema-declared `level` type. This REPLACES repeated-switch intensity (`-v -v -v`), hyphen-count intensity (`--x`, `---x`; Candidate A below) and the `!` / `!!` suffix as the intensity mechanism. The `!` / `!!` suffix remains only as an optional Plus Shell shorthand (<<intensity-suffix>>), marked OPEN as to how it maps onto levels.
+*Status: DECIDED (Ryan, 2026-12-05, relayed by D Lang).* A switch's intensity is its own typed value, not a count of dashes, a repeated switch or a suffix character. The value type is a shared, schema-declared `level` type. This REPLACES repeated-switch intensity (`-v -v -v`), hyphen-count intensity (`--x`, `---x`; the withdrawn Candidate A) and the `!` / `!!` suffix as the intensity mechanism. The `!` / `!!` suffix remains only as an optional Plus Shell shorthand (<<intensity-suffix>>), marked OPEN as to how it maps onto levels.
 
 [source,abnf]
 ----
@@ -346,94 +362,22 @@ digit        = "0" / "1" / "2" / "3" / "4" / "5" / "6" / "7" / "8" / "9"
 *OPEN, for the schema-first seed:* how `-clean!!` (the shorthand) maps onto a level (D16); whether the spelled-out form `-clean/level 2` also stays (D17); the numeric value of the words (whether `low`, `med` and `high` are fixed numbers such as 1, 5 and 9 or only ordered labels per tool); and how to pass an operand that is itself a level word immediately after a level switch (put the operand before the switch, or quote it; not specified here).
 
 [#legacy-double-dash]
-=== `--long` is a deprecated legacy alias (decided)
+=== `--long` is a first-class long option (decided)
 
-*Status: Decided (legacy path).* In Plus Shell native syntax the `--` prefix is retired altogether (<<double-dash-retired>>); this section is the rule for legacy shells and tool libraries. `--long` (GNU style) is a *deprecated legacy alias* of `-long`, scheduled for deletion in the next major revision of the standard. Repeated dashes (`--`, `---`) are reserved for a future meaning (<<reserved-repeated-dash>>), so the alias cannot stay.
-
-* Until that revision a tool MAY accept `--long` as an alias of `-long`. Documentation, help and examples MUST NOT show it.
-* A conforming CLI framework or library (for example prohelp, or wrappers around arsd.cli) MUST warn at compile or build time when a tool declares a `--` spelling, naming the single-dash replacement.
-* A conforming framework or library, and any tool that accepts the alias, MUST warn at run time when a user types a `--` form: on stderr, in the CD-13 format, naming the single-dash replacement. For example:
-+
-[source,text]
-----
-warning: '--help' is deprecated and scheduled for deletion in the next major revision of the standard
-  use: <tool> -help
-----
-* The bare end-of-options marker `--` (a token that is exactly `--`) is a separate, undecided question; see <<reserved-repeated-dash>> for how it relates to the reservation.
+*Status: DECIDED (Ryan, 2026-12-12), superseding the 2026-12-05 deprecated-alias rule.* `--long` is not deprecated and has no removal date. Frameworks and libraries (for example prohelp) MUST NOT warn about it at build time or at run time. `-long` with one dash is also accepted where `long` is a declared long name (NS-15).
 
 [#reserved-repeated-dash]
-=== Repeated `-` is reserved (OPEN)
+=== Three or more dashes are a usage error (decided)
 
-*Status: OPEN for legacy shells; retired in Plus Shell native syntax (DECIDED 2026-12-05, <<double-dash-retired>>).* What `--x` and `---x` will mean on the legacy path is not decided; until then they are reserved, and new tools MUST NOT give them a meaning of their own. The candidates below were written before the retirement and both need repeated dashes, so they do not apply to native syntax.
-
-`+` and its repetitions belong to free, non-contextual flags (NS-7). `-` belongs to contextual options, whose meaning depends on the verb and whose position matters (`install -npm <pkgname>`). So whatever repeated `-` comes to mean applies to contextual options only, and does not overlap with `+` levels. Two candidates are open, plus leaving it reserved.
-
-==== Candidate A: intensity
-
-More dashes ask for more of the same contextual option. The user infers what "more" means for a given option (Ryan); the tool's help says it. Scope, config reach and the danger-confirmation gate are not separate meanings. They are what intensity happens to mean for particular options:
-
-* *Danger gate* (Ryan: "good idea"). For a destructive option, more intensity means a stronger action, and the strongest forms ask for confirmation:
-+
-[source,text]
-----
-$ install -clean ripgrep     # remove ripgrep's cached downloads
-$ install --clean ripgrep    # also remove its installed files; asks for confirmation first
-$ install ---clean ripgrep   # also remove its config and data; asks, and requires the package name to be typed again
-----
-* *Scope.* For an option like `-verbose`, more intensity means it travels further down the command line:
-+
-[source,text]
-----
-$ vcs -verbose status        # verbose applies to vcs itself (its dispatch and setup), not to status
-$ vcs --verbose status       # also passed on to the status subcommand and anything it runs
-$ vcs ---verbose status      # set for the rest of the session (every later command)
-----
-* *Config reach.* For a preference, more intensity means it is saved further out:
-+
-[source,text]
-----
-$ install -prefer-npm prettier     # this run only
-$ install --prefer-npm prettier    # also saved in the project config (./.freecli/install.json5)
-$ install ---prefer-npm prettier   # also saved in the user config (~/.config/freecli/install.json5)
-----
-(Paths are illustrative.)
+*Status: DECIDED (Ryan, 2026-12-12).* A token that starts with three or more dashes (`---x`, `---`) is a usage error (xref:standard-cli-dispatch.adoc[CD-8]: stderr, exit `2`). The number of dashes carries no meaning beyond NS-15's short (`-x`) and long (`--long`) forms.
 
 [#hierarchy-candidate]
-==== Candidate B: hierarchy depth (Ryan's favoured direction, not decided)
-
-The number of dashes is the option's depth under the nearest preceding option with one dash fewer:
-
-[source,text]
-----
-$ encode -codec x264 --crf 23 --preset slow -output out.mkv
-----
-
-`--crf` and `--preset` are children of the preceding `-codec`. Going back to a single dash (`-output`) is the visible break out of that context: `-output` is a sibling of `-codec`, not a codec setting.
-
-*Why.* Ordering alone cannot show whether an option is a sibling or a child. A parser could work it out from a hidden schema ("`-crf` only belongs to codecs, so attach it to `-codec`"), but then the user has to know that schema to read the line, which breaks their mental model of what they typed. Dash depth puts the tree on the command line. It matches prohelp's hierarchical help: `help -codec` lists the children of `-codec`, and the same children are what may follow it with `--`.
-
-*Intensity moves to a suffix.* Under this candidate, repeated dashes are taken by depth, so intensity was written as a suffix on the option word (the `!` shorthand, <<intensity-suffix>>). It is now a level value (<<intensity-level>>); the lines below show the shorthand:
-
-[source,text]
-----
-$ vcs push -force!       # stronger push; may ask for confirmation
-$ install -clean!! ripgrep
-----
-
-*Open sub-questions:*
-
-* *What `---` means.* Presumably a grandchild (a child of the nearest preceding `--` option). Not decided.
-* *A child with no parent.* `encode --crf 23` with no `-codec` before it. Likely a usage error (CD-8: stderr, exit `2`, "`--crf` needs a parent option such as `-codec`"). Not decided.
-* *Interaction with the `--long` legacy alias* (<<legacy-double-dash>>). During the transition, `--word` straight after a parent option could be a child or the deprecated spelling of `-word`. Proposed resolution, OPEN: a tool may use child options only if it declares no `--` legacy spellings at all; a tool that still has legacy spellings reads `--word` as the legacy alias only where no parent context is open (as the first option, or right after a parent's operands end in a way the tool's schema makes unambiguous) and otherwise as a child. The simpler rule (no children while any legacy spelling exists) is recommended, because it needs no schema to read.
-
-==== Leave it reserved
-
-Repeated `-` keeps no meaning.
+The earlier candidates that gave dashes a meaning are withdrawn: Candidate A (intensity by dash count, `--clean` / `---clean`) is replaced by level values (<<intensity-level>>), and Candidate B (child options by dash depth, `-codec x264 --crf 23`) is replaced by the `/` path form (`--codec/crf 23`) with help output that indents child options under their parent.
 
 [#intensity-suffix]
-==== Intensity suffix `!` (optional Plus Shell shorthand; no `~` fallback)
+=== Intensity suffix `!` (optional Plus Shell shorthand; no `~` fallback)
 
-*Status (amended 2026-12-05):* intensity itself is now a level value (<<intensity-level>>), which works in every shell. The suffix `!` is kept only as an optional Plus Shell native shorthand (`-clean!!`); how it maps onto levels is OPEN (schema-first seed, D16), and legacy shells and tool libraries do not need it. The rest of this section is about the shorthand and why it is unavailable in some shells. *Earlier decision (Ryan):* `!` is the canonical intensity suffix (`-force!`, `-clean!!`). Ryan: shells that break `!` "need to get on my level, not I on theirs". The hierarchy candidate as a whole stays OPEN; the suffix character does not.
+*Status (amended 2026-12-05):* intensity itself is now a level value (<<intensity-level>>), which works in every shell. The suffix `!` is kept only as an optional Plus Shell native shorthand (`-clean!!`); how it maps onto levels is OPEN (schema-first seed, D16), and legacy shells and tool libraries do not need it. The rest of this section is about the shorthand and why it is unavailable in some shells. *Earlier decision (Ryan):* `!` is the canonical intensity suffix (`-force!`, `-clean!!`). Ryan: shells that break `!` "need to get on my level, not I on theirs". The dash-depth hierarchy candidate is withdrawn (2026-12-12, NS-15).
 
 * *Non-conforming shells.* Interactive bash and interactive zsh expand `!` (history expansion) by default, so `-clean!!` arrives as `-clean` followed by the previous command line. These shells are NON-CONFORMING for FreeCLI unless history expansion is turned off. The fix, in the rc file:
 +
@@ -503,7 +447,7 @@ The `-x~` row is kept as a measurement: `~` reached the program unchanged in eve
 
 PowerShell's `@` (splatting) and `#` (comment) are special only at the start of a word, and `--%` (stop parsing) only as a whole word, so none of them affected a trailing suffix. Test harness: an argv-echo program (`python -c "import sys;print(sys.argv[1:])"`), invoked through each shell, with interactive bash and zsh fed the commands on stdin so history expansion was on.
 
-*Bare `--`:* whether the token `--` (exactly two dashes, nothing after) stays the end-of-options marker is a separate question. It does not conflict with reserving `--x` and `---x`, because it has no name after the dashes. It could conflict with a candidate that gives a bare repeated dash a meaning of its own (for example a bare `---` for "session scope from here on"); if one of those is chosen, the end-of-options marker has to be decided at the same time.
+*Bare `--` (DECIDED 2026-12-12, NS-15):* the token `--` (exactly two dashes, nothing after) ends options in every shell. Everything after it is an operand.
 
 [[shell-companion]]
 === Optional shell companion (PROVISIONAL)
@@ -524,7 +468,7 @@ This section is OPTIONAL and separate from the library MUSTs above. Tools MUST N
 |`compdef`, with descriptions
 |`complete -F`
 
-|Highlighting of illegal NS-15 tokens: letter-hyphen names (`-f-stop`), mixed groups (`-x-dry-run`), orphan children, undeclared names (`-xvz` only if the tool does not declare it), a value outside the declared level enum. Bare words are never highlighted as options; they are nodes only where the namespace declares one at that position, otherwise values (<<token-kinds>>)
+|Highlighting of illegal NS-15 tokens: letter-hyphen names (`-f-stop`), mixed groups (`-x-dry-run`), three or more dashes (`---x`), abbreviated long names (`--verb`), attached short values (`-ofile`), undeclared names, a value outside the declared level enum. Bare words are never highlighted as options; they are nodes only where the namespace declares one at that position, otherwise values (<<token-kinds>>)
 |Live, as you type (`region_highlight`)
 |A warning when you press Enter, or on a key; bash cannot colour part of the line as you type
 
