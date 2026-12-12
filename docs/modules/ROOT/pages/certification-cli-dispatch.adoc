@@ -65,9 +65,13 @@ Run each case with default settings (and again with `-strict` for the *Migrating
 | `-zzqx` named as unknown
 | CD-8
 
-| `<tool> -xvz`, where `-x`, `-v` and `-z` exist and no long option `xvz` does
+| `<tool> -xvz`, where `-x`, `-v` and `-z` exist
 | as for `-x -v -z`
-| the same result as `<tool> -x -v -z` (a GNU bundle of declared shorts)
+| the same result as `<tool> -x -v -z` (a GNU bundle of declared shorts), even if a long option `xvz` exists
+
+| `<tool> --xz`, where `-x` and `-z` exist and `--xz` is declared
+| as for the long option `xz`
+| the long option `xz`, not the bundle `-x -z`
 | xref:concept-command-namespace.adoc#option-syntax[NS-15]
 
 | `<tool> --verb`, where `--verbose` exists

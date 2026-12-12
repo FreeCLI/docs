@@ -66,7 +66,7 @@ NS-15:: A conforming tool's own options MUST be read by these rules. They are th
 . `-x` is a *short option*: one letter or digit. `-v`.
 . `--long` is a *long option*: a lower-case kebab-case word of two or more characters. `--version`, `--dry-run`. `--long=value` is also accepted. A short option and a long option MAY name the same option (`-v` and `--version`).
 . `-long` (one dash) is also accepted, for people used to PowerShell and Go. The tool reads it against its declared options: if `long` is a declared long name, `-long` means that option.
-. *GNU bundling* (`-xvz` meaning `-x -v -z`) is allowed only when every letter is a declared short option and the tool declares no long option named `xvz`. A long name that could also be read as a bundle of the tool's own declared short options MUST fail the framework's build-time check (for example `prohelp check`), so the ambiguity never reaches run time.
+. *GNU bundling* (`-xvz` meaning `-x -v -z`) applies to a one-dash token when every letter is a declared short option. A tool MAY declare a long option whose name reads as such a bundle, for example tar's `xz` beside the shorts `x` and `z` (narrowed 2026-12-12). Then `--xz` is always the long option, and one-dash `-xz` is the bundle `-x -z`, so that long option is reached only as `--xz`. A framework's build-time check (for example `prohelp check`) MAY note this, but MUST NOT fail the tool for it.
 . *Explicit bundles* `-x,v,z` and `-x-v-z` always mean bundling. Plus Shell accepts both. PowerShell rejects an unquoted `-x,v,z`, so documentation and help show `-x-v-z` or separate flags, never a bare `-xvz`.
 . A long name MUST NOT start with a single letter followed by a hyphen (`-d-lang`, `-f-stop`), because it collides with the explicit group form. Spell it `--dlang`, `--fstop`. A token that starts like a group and continues with a longer word (`-d-lang`, `-x-dry-run`) is a usage error (xref:standard-cli-dispatch.adoc[CD-8]: stderr, exit `2`).
 . A bare `--` ends options: everything after it is an operand. This holds in Plus Shell native syntax and in legacy shells.
@@ -91,8 +91,8 @@ token   = "-"                              ; operand (stdin/stdout)
         | "-" letter                       ; short option             -v
         | "-" letter 1*("," letter)        ; explicit bundle          -x,v,z
         | "-" letter 1*("-" letter)        ; explicit bundle          -x-v-z
-        | "-" 2*letter                     ; GNU bundle if every letter is a declared short
-                                           ; and no long option has that name; else a long option
+        | "-" 2*letter                     ; GNU bundle if every letter is a declared short;
+                                           ; else a long option
         | "--" name [ "=" value ]          ; long option              --dry-run, --out=file
         | "-" name [ "=" value ]           ; long option, if name is declared
 name    = word *( "/" word )               ; nesting: --video/codec
@@ -119,7 +119,8 @@ The tool in these examples declares `-x`, `-v`, `-z`, `-o`, `--verbose`, `--out`
 |`--dry-run` |yes |long option `dry-run`
 |`--no-color` |yes |negation of `color`, if declared
 |`-v` |yes |short option `v`
-|`-xvz` |yes |`-x -v -z`: every letter is a declared short and there is no long option `xvz`
+|`-xvz` |yes |`-x -v -z`: every letter is a declared short, even if a long option `xvz` exists
+|`--xz` |yes |long option `xz` (tar, beside shorts `x` and `z`); one-dash `-xz` is the bundle `-x -z`
 |`-x-v-z`, `-x,v,z` |yes |`-x -v -z`, always
 |`-f -` |yes |`-f` with the operand `-` (stdin or stdout)
 |`-- -file.txt` |yes |end of options; `-file.txt` is an operand
@@ -134,7 +135,7 @@ The tool in these examples declares `-x`, `-v`, `-z`, `-o`, `--verbose`, `--out`
 
 * *Learn once.* Most command-line users already know GNU options: `-x`, `--long`, `--long=value`, `--` and `-` as stdin. Keeping that base means FreeCLI tools need no new habits for the common cases. The 2026-12-05 single-dash rule asked every user to unlearn `--long`, for little gain.
 * *Break only where the cost lasts.* Prefix abbreviation lets a script break when a tool adds a new option with the same prefix. Attached short values (`-ofile`) make `-ofile` ambiguous with a bundle. Dash counts beyond two have never had an agreed meaning. These three are dropped.
-* *Bundles are checked, not guessed.* tar's `-xvz` looks like a word. Bundling is allowed only when the tool's own schema says every letter is a short option and no long option has that name, and the build-time check rejects names that could be read both ways. Explicit `-x-v-z` is always available.
+* *Bundles follow the schema and the dash count.* tar's `-xvz` looks like a word. A one-dash token is a bundle when the tool's own schema says every letter is a short option. A long option with the same letters, such as tar's `xz`, keeps its two-dash spelling `--xz`, so neither reading is ambiguous. Explicit `-x-v-z` is always available.
 * *Grouping needs a visible separator that survives every shell.* A hyphen between single letters is plain, typeable and unquoted everywhere. A comma also works in Plus Shell and most POSIX shells, but PowerShell rejects it unquoted.
 * *Letter-hyphen names are ambiguous.* Cabal's `-f-foo` means "disable flag foo", the `-f -foo` versus `-f-foo` ambiguity this rule removes; `--no-<name>` is the negation form instead.
 

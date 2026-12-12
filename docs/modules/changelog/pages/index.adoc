@@ -2,6 +2,10 @@
 
 == 2026-12-12
 
+=== NS-15 item 3 narrowed: long names that read as bundles are allowed
+
+* A tool may declare a long option whose letters are all declared short options, such as tar's `xz` beside `-x` and `-z`. `--xz` is always the long option; one-dash `-xz` is the bundle `-x -z`, so that long option is reached only as `--xz`. xref:ROOT:concept-command-namespace.adoc#option-syntax[NS-15] item 3, the CLI Dispatch rule and the CLI Dispatch certification table say so. prohelp 0.5.2 follows it, and `prohelp check` notes the case instead of failing it.
+
 === Option syntax: GNU base, `--long` is first-class (NS-15)
 
 * xref:ROOT:concept-command-namespace.adoc#option-syntax[NS-15] is rewritten (DECIDED 2026-12-12, Ryan), superseding the 2026-12-05 rules. `-x` is a short option and `--long` a long option, with `--long=value`; `-long` also works for a declared long name. `--long` is no longer deprecated, and frameworks no longer warn about it. Bundles: `-x-v-z` and `-x,v,z` always; `-xvz` only when every letter is a declared short and no long option has that name, and a long name that reads as a bundle of declared shorts fails the build-time check. A bare `--` ends options in Plus Shell native syntax and legacy shells alike; a lone `-` is stdin/stdout. Nesting uses `/` (`--video/codec x264`); the dash-depth and dash-count candidates are withdrawn.
