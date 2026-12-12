@@ -15,12 +15,16 @@ export default function Home() {
       <Title>FreeCLI</Title>
 
       <header>
-        <div class="oso-logo">
-          <span class="oso-braces">{"{"}</span>
-          <span class="oso-o1">O</span>
-          <span class="oso-s">S</span>
-          <span class="oso-o2">O</span>
-          <span class="oso-braces">{"}"}</span>
+        <div class="cert-logo" aria-label="{FreeCLI}">
+          <span class="cert-braces">{"{"}</span>
+          <span class="cert-f">F</span>
+          <span class="cert-r">r</span>
+          <span class="cert-e1">e</span>
+          <span class="cert-e2">e</span>
+          <span class="cert-c">C</span>
+          <span class="cert-l">L</span>
+          <span class="cert-i">I</span>
+          <span class="cert-braces">{"}"}</span>
         </div>
         <h1>Save Our Syntax</h1>
         <p>
@@ -52,7 +56,7 @@ export default function Home() {
           FreeCLI resolves "Syntax Fracture" by providing a single source of truth.
           The SOS renders the "GNU vs. BSD vs. Windows" syntax debate obsolete.
         </p>
-        <a href="http://localhost:4321" style={{ color: "var(--oso-blue)" }}>Read the SOS Specification &rarr;</a>
+        <a href="http://localhost:4321" style={{ color: "var(--accent-blue)" }}>Read the SOS Specification &rarr;</a>
       </section>
     </main>
   );

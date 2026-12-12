@@ -19,7 +19,7 @@ It is not about *output*, which is the language a tool answers in (the `-lang` s
 
 The key words MUST, MUST NOT, SHOULD, SHOULD NOT and MAY are to be interpreted as described in https://www.rfc-editor.org/info/bcp14[BCP 14] (RFC 2119, RFC 8174) when, and only when, they appear in all capitals.
 Requirement ids (`IL-n`) are stable: an id is never reused or renumbered.
-The requirements apply to a *conforming shell*. Today that means Plus Shell's native `oso` mode; they do not apply to tools, and legacy shells cannot implement them (<<il-legacy>>).
+The requirements apply to a *conforming shell*. Today that means Plus Shell's native `sos` mode; they do not apply to tools, and legacy shells cannot implement them (<<il-legacy>>).
 
 .Status labels
 [NOTE]
@@ -193,7 +193,7 @@ OSC 8 hyperlinks are supported by Windows Terminal, iTerm2, kitty, WezTerm and V
 +
 A click MUST NOT run anything but `lang` with an argument the shell itself generated (a region keyword, a code of an installed pack, or nothing). The link target is data the shell wrote; a hyperlink in any other program's output MUST NOT be able to run `lang` with an arbitrary argument.
 +
-**PROPOSED:** the link target is a URI in the reserved scheme `oso-lang:` whose path is the argument (`oso-lang:` for bare `lang`, `oso-lang:africa`, `oso-lang:en-US`). **OPEN:** how the click reaches the shell. Most terminals hand an OSC 8 target to the operating system rather than to the program that printed it, so the shell's own terminal host (or a registered URI handler for the scheme) must route it back and inject the command. Until that routing exists in a given terminal, the numbered menu is the working path there.
+**PROPOSED:** the link target is a URI in the reserved scheme `sos-lang:` whose path is the argument (`sos-lang:` for bare `lang`, `sos-lang:africa`, `sos-lang:en-US`). **OPEN:** how the click reaches the shell. Most terminals hand an OSC 8 target to the operating system rather than to the program that printed it, so the shell's own terminal host (or a registered URI handler for the scheme) must route it back and inject the command. Until that routing exists in a given terminal, the numbered menu is the working path there.
 
 == The numbered-menu fallback
 
@@ -310,8 +310,8 @@ The rule that replaced it is in xref:concept-command-namespace.adoc#namespace-se
 
 == Implementation status (2026-12-06)
 
-* link:{os-release}[plush v0.3.1] (2026-12-06) is the current release. The rename from `open-shell` landed in link:{os-release-030}[plush v0.3.0] (https://github.com/FreeCLI/plush/pull/1[plush#1], `59c6dd3`): the command, the DUB package link:https://code.dlang.org/packages/plush[`plush`] (0.3.0 and 0.3.1), the release files, the Windows Terminal fragment, and the shim package `freecli.plush` (commands `plush` and `osh`) all use the new name. v0.3.1 (commit `a10fd5b`) fixes `tools/install-windows-terminal-fragment.ps1`, which in v0.3.0 could exit before copying `plush.json` and `plush.ico` into `Fragments\FreeCLI\`. The `oso` syntax mode, the `oso-lang:` link scheme, the `+oso1.0.0` build-metadata prefix, the `OSO_*` environment variables, and `osh-shim` are unchanged.
-* The input-language behaviour described next was released in link:{os-release-020}[open-shell v0.2.0]: help for the shell and for `lang` comes from prohelp, and `-h` and `--help` still open help. The input-language command follows this page: the globe and code, a numbered list, and `oso-lang` links where the terminal can draw the globe (the v0.2.0 release notes). link:{os-release-021}[open-shell v0.2.1] (2026-12-05) fixed the Windows Terminal packaging under the old `open-shell` file names.
+* link:{os-release}[plush v0.3.1] (2026-12-06) is the current release. The rename from `open-shell` landed in link:{os-release-030}[plush v0.3.0] (https://github.com/FreeCLI/plush/pull/1[plush#1], `59c6dd3`): the command, the DUB package link:https://code.dlang.org/packages/plush[`plush`] (0.3.0 and 0.3.1), the release files, the Windows Terminal fragment, and the shim package `freecli.plush` (commands `plush` and `osh`) all use the new name. v0.3.1 (commit `a10fd5b`) fixes `tools/install-windows-terminal-fragment.ps1`, which in v0.3.0 could exit before copying `plush.json` and `plush.ico` into `Fragments\FreeCLI\`. In https://github.com/FreeCLI/plush/releases/tag/v0.4.0[plush v0.4.0] (2026-12-12) the native syntax mode is `sos` and the link scheme is `sos-lang:` (`-syntax-mode oso` still works for that release). The build-metadata prefix is `+sos1.0.0`, and the shell companions and badge read `SOS_*` environment variables, with the old `OSO_*` names still read for one release. `osh-shim` is unchanged.
+* The input-language behaviour described next was released in link:{os-release-020}[open-shell v0.2.0]: help for the shell and for `lang` comes from prohelp, and `-h` and `--help` still open help. The input-language command follows this page: the globe and code, a numbered list, and `sos-lang` links where the terminal can draw the globe (the v0.2.0 release notes). link:{os-release-021}[open-shell v0.2.1] (2026-12-05) fixed the Windows Terminal packaging under the old `open-shell` file names.
 * link:https://github.com/FreeCLI/prohelp/releases/tag/v0.3.2[prohelp v0.3.2] is current (https://github.com/FreeCLI/prohelp/pull/2[prohelp#2]; URL and text updates for FreeCLI; also on DUB). The alignment with xref:standard-cli-help.adoc#ch-27[CH-27], xref:standard-cli-help.adoc#ch-28[CH-28] and xref:standard-cli-help.adoc#ch-29[CH-29] landed in link:https://github.com/FreeCLI/prohelp/releases/tag/v0.3.1[prohelp v0.3.1].
 * link:https://github.com/dlang-supplemental/langcodes/releases/tag/v0.1.1[langcodes v0.1.1]: BCP 47 language tags, normalization and hyphenless collision checks for D (IL-3, IL-4). The DUB package name is unchanged.
 * link:https://github.com/FreeCLI/command-namespace/commit/f5202f5782605d3db1eedc5b310a95a7068b33f6[command-namespace `main` at `f5202f5`]: the CI macOS job runs on `macos-latest` (GitHub no longer accepts the `macos-14` label). The DUB package name is unchanged.
@@ -319,7 +319,7 @@ The rule that replaced it is in xref:concept-command-namespace.adoc#namespace-se
 
 * The exact region and subregion list and each language's membership (IL-6).
 * Where `tr-TR` goes in the region list, and what to do with the big Other group (IL-6). Raised by the open-shell v0.2.0 implementation.
-* How a click is routed back to the shell in terminals that hand OSC 8 targets to the OS (IL-8). open-shell v0.2.0 emits `oso-lang` links where the terminal can draw the globe; how an OSC 8 click returns to the shell is still open.
+* How a click is routed back to the shell in terminals that hand OSC 8 targets to the OS (IL-8). open-shell v0.2.0 emits `sos-lang` links (`sos-lang` before plush 0.4.0) where the terminal can draw the globe; how an OSC 8 click returns to the shell is still open.
 * The plain-text form of the indicator, and how the shell detects a terminal without the globe (IL-7). Whether `[code]`, which open-shell v0.2.0 prints, stays the plain-text globe fallback.
 * Whether `lang <code>` persists beyond the session (IL-12), and in particular whether it persists to the user config.
 * Which tokens are localizable (IL-13).

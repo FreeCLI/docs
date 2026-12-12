@@ -1,7 +1,5 @@
 :root {
-  --oso-white: #ffffff;
-  --oso-red: #ff3131;
-  --oso-blue: #00d2ff;
+  --accent-blue: #00d2ff;
   --bg: #0f172a;
   --fg: #f8fafc;
 }
@@ -22,16 +20,21 @@ main {
   width: 100%;
 }
 
-.oso-logo {
+.cert-logo {
   font-family: monospace;
   font-weight: bold;
   font-size: 2rem;
 }
 
-.oso-braces { color: var(--oso-white); }
-.oso-o1 { color: var(--oso-white); }
-.oso-s { color: var(--oso-red); }
-.oso-o2 { color: var(--oso-blue); }
+/* {FreeCLI} certification letters (on-dark palette, docs assets/brand/PALETTE.md). */
+.cert-braces { color: #9ca3af; }
+.cert-f { color: #8ecae6; }
+.cert-r { color: #cdb4db; }
+.cert-e1 { color: #95d5b2; }
+.cert-e2 { color: #f4a261; }
+.cert-c { color: #e76f51; }
+.cert-l { color: #e9ecef; }
+.cert-i { color: #48cae4; }
 
 .validator-box {
   background: #1e293b;
@@ -54,7 +57,7 @@ textarea {
 }
 
 button {
-  background: var(--oso-blue);
+  background: var(--accent-blue);
   color: #000;
   border: none;
   padding: 0.75rem 1.5rem;

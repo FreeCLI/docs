@@ -1,5 +1,5 @@
 {
-  "name": "@oso/main",
+  "name": "@freecli/main",
   "type": "module",
   "scripts": {
     "dev": "vinxi dev",

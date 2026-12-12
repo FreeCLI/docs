@@ -293,7 +293,7 @@ So documentation, help and completions MUST show only the long forms (two letter
 [#double-dash-retired]
 === The `--` prefix is retired in Plus Shell native syntax (decided)
 
-*Status: DECIDED (Ryan, 2026-12-05).* In Plus Shell's native (`oso`) syntax there are no `--` tokens: no GNU-style `--long`, no `--x` / `---x` repeated-dash depth or intensity, and no bare `--` end-of-options marker. Scope comes from the schema and from where a token sits, not from how many dashes it has; hyphen-leading values are quoted (`-output "-final.mkv"`, DECIDED 2026-11-29).
+*Status: DECIDED (Ryan, 2026-12-05).* In Plus Shell's native (`sos`) syntax there are no `--` tokens: no GNU-style `--long`, no `--x` / `---x` repeated-dash depth or intensity, and no bare `--` end-of-options marker. Scope comes from the schema and from where a token sits, not from how many dashes it has; hyphen-leading values are quoted (`-output "-final.mkv"`, DECIDED 2026-11-29).
 
 * *Legacy shells are unchanged.* On the legacy path `--long` stays a deprecated alias with the warnings of <<legacy-double-dash>> until its removal date, and a bare `--` may still end options there. Tool libraries keep accepting it with a warning; positional hyphen-leading values still fall back to `:` or `./`.
 * *Effect on the candidates below.* Candidate A (intensity by repeated dashes) and Candidate B (hierarchy by dash depth) both need repeated dashes, so neither applies to native syntax. Candidate B's job is done by records and the `/` form above; intensity is a level value (<<intensity-level>>; the `!` suffix survives only as an optional Plus Shell shorthand, <<intensity-suffix>>). Whether the legacy text of Candidate B is formally withdrawn, or kept until a prototype of records exists, is OPEN (schema-first seed, D19).
@@ -393,8 +393,8 @@ $ vcs ---verbose status      # set for the rest of the session (every later comm
 [source,text]
 ----
 $ install -prefer-npm prettier     # this run only
-$ install --prefer-npm prettier    # also saved in the project config (./.oso/install.json5)
-$ install ---prefer-npm prettier   # also saved in the user config (~/.config/oso/install.json5)
+$ install --prefer-npm prettier    # also saved in the project config (./.sos/install.json5)
+$ install ---prefer-npm prettier   # also saved in the user config (~/.config/sos/install.json5)
 ----
 (Paths are illustrative.)
 
