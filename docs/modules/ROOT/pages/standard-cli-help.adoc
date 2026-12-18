@@ -501,18 +501,19 @@ Both readings agree on every help invocation, so a tool that implements help alo
 *Compatibility.* The switch is a hyphen option and is not mangled by any listed shell. Legacy shells keep today's process-locale detection when `-lang` is absent.
 == Bare invocation
 
-CH-5:: A bare invocation (the tool name with no arguments) of a strict-style tool SHOULD print the top-level help overview, or a short usage line that names the exact help command, and perform no action (CD-5).
-If the tool runs a default action instead, its help MUST name that default and the bare run MUST announce it (CD-6), and `-help` MUST still print help without running the default.
+CH-5:: A bare invocation (the tool name with no arguments) of a strict-style tool SHOULD print a concise welcome screen (tool name and version, tagline, a short quick-start summary, and the exact help commands such as `<tool> help` and `<tool> --help`) and perform no action (CD-5), reserving the full usage and command reference for explicit help invocations (CH-1, CH-2).
+If the tool opts into full landing help on a bare run instead, or runs a default action (`CD-6`), `-help` / `--help` MUST still print help without running the default.
 +
-_Prohelp today:_ `intercept` returns `false` when there are no arguments, so bare-invocation behaviour is the tool's own choice. A tool meets CH-5 by rendering its top-level help when `args.length < 2`; prohelp has no single call for that (see <<prohelp-gaps>>).
+_Prohelp (0.8.0):_ `interceptHelp(args, config)` handles `args.length < 2` directly via the schema root attribute `bare`: `"welcome"` (default — concise welcome screen, exit `0`), `"help"` (full landing overview), or `"acts"` (returns `InterceptKind.pass` so the tool runs its documented default action).
++_Legacy (0.2.3):_ older `intercept` returned `false` on `< 2` arguments, leaving bare invocation to each tool.
 
 == Content and structure
 
 CH-6:: Help MUST be progressive.
-The top-level view (Level 0) MUST be an overview that fits a screen: the tool's name, title and one-line summary, then its top-level sections or commands, each with a one-line summary.
-Detail lives one level down (`<tool> ? <section>`), not in the overview.
+The top-level view (`help` / `--help`, Level 0) MUST be an overview that fits a screen: the tool's name, title and one-line summary, then its top-level sections or commands, each with a one-line summary.
+Detail lives one level down (`<tool> help <section>`), not in the overview.
 +
-_Prohelp today:_ the help document is a tree of `section` entries under a `command`; prohelp renders one section per view in a box panel, and enforces sliding-scale line budgets (20 lines for the Level 0 menu; 20 / 40 / 60 lines by depth in the prohelp-cli model).
+_Prohelp (0.8.0):_ the help document is a tree of `section` or `topic` entries under a `command`; prohelp renders Help Blocks — clean typographic blocks with spacing, section headers, and optional 16-color SGR accents rather than box frames — with section-boundary paging on interactive terminals. (Older 0.2.x–0.7.x releases used Unicode box panels and rigid 20/40/60 line budgets.)
 
 CH-7:: The help document MUST set `name`, `summary`, `homepage`, `docs` and `issues`, and every section MUST have a non-empty summary.
 `title` and `description` SHOULD be set.
@@ -584,9 +585,9 @@ A missing or unreadable help document MUST be an error: message on stderr and a 
 +
 _Prohelp today:_ a missing `help.sdl` or a parse error is reported on stderr. _Prohelp gap:_ `intercept` returns only a boolean, so the tool cannot tell success from failure and the documented pattern (`if (prohelp.intercept(args)) return 0;`) exits `0`. Prohelp needs to return a status (or exit code).
 
-CH-19:: Help MUST NOT emit colour or terminal control sequences when stdout is not a terminal, and MUST stay readable on consoles that cannot draw Unicode boxes.
+CH-19:: Help MUST NOT emit colour or terminal control sequences when stdout is not a terminal, and MUST stay readable without relying on fragile console code-page settings or Unicode box-drawing borders.
 +
-_Prohelp today:_ colour only when stdout is a TTY; Unicode boxes when the console is UTF-8 or piped, ASCII `+|-` on legacy Windows code pages; overrides `PROHELP_ASCII=1` and `PROHELP_UNICODE=1`.
+_Prohelp (0.8.0):_ Help Blocks omit outer box frames entirely; colour uses 16-color SGR only when stdout is a TTY (and honours `NO_COLOR`); Windows console output writes UTF-16 directly via `WriteConsoleW` (`prohelp.termout`) without altering `SetConsoleOutputCP`. (Legacy 0.2.3–0.7.x fell back to `+|-` ASCII boxes on non-UTF-8 consoles.)
 
 CH-20:: Notices about the help system itself (missing metadata, missing shell wrapper, feature-request nudges) MUST go to stderr, MUST NOT appear in the help body, and MUST be suppressible.
 +
@@ -627,10 +628,10 @@ _Prohelp gap:_ prohelp has no did-you-mean for commands or help paths; tools sup
 This standard requires these behaviours, which prohelp 0.2.3 does not yet provide.
 Each belongs in `FreeCLI/prohelp` (or prohelp-cli where noted); until then the tool provides them.
 
-. *Status from `intercept`* (CH-16, CH-18): return a result or exit code instead of `bool`, so help success exits `0` and errors exit non-zero.
+. *Status from `intercept`* (CH-16, CH-18): _Added in prohelp 0.8.0 (`interceptHelp` / `InterceptResult`)_; legacy `intercept` returns `bool`.
 . *Unknown help path is a usage error* (CH-16): message on stderr, did-you-mean over section names, exit `2`.
-. *Trailing triggers* (CH-15): handle `<tool> <c> -help` / `-h` by mapping it to section `<c>`.
-. *Bare-invocation helper* (CH-5): one call that renders the Level 0 overview for a no-argument run.
+. *Trailing triggers* (CH-15): _Added in prohelp 0.8.0_ for `<tool> <c> --help` / `-h` / `help`.
+. *Bare-invocation helper* (CH-5): _Added in prohelp 0.8.0_ — `interceptHelp` handles bare invocations automatically via `bare` (`"welcome"` default, `"help"`, or `"acts"`).
 . *Beside-the-binary discovery in `intercept`* (CH-12): use the same discovery order as `help` and `--as-help` (prohelp's current spelling) instead of the current directory, and support an embedded document.
 . *JSON help* (CH-23): `-help/json` / `help/json` / `-help -json` emitting the field set in CH-23. The historical `?:json` spelling is deprecated (<<ch-27>>). Honour `-lang` when JSON help is requested.
 . *Dispatch cross-check* (CH-8): a way to compare the help document's commands with a list the tool supplies (for example from prohelp-cli's planned arsd.cli bridge) and fail `prohelp check` on a mismatch.
@@ -643,7 +644,7 @@ Each belongs in `FreeCLI/prohelp` (or prohelp-cli where noted); until then the t
 
 * [ ] `-help` and `-h` print help and exit `0` (CH-1, CH-17).
 * [ ] A tool with subcommands accepts `help` and `help <command>`; `help` is never read as a target (CH-2, CH-4).
-* [ ] Bare invocation shows help, or announces its documented default; `-help` never runs the default (CH-5).
+* [ ] Bare invocation shows a concise welcome screen (or configured overview), or announces its documented default; `-help` / `--help` never runs the default (CH-5).
 * [ ] The Level 0 overview fits the line budget and every section has a summary (CH-6, CH-7).
 * [ ] Help lists every accepted command, alias, flag and default, and nothing the dispatcher rejects (CH-8, CD-16).
 * [ ] Help comes from a shipped prohelp document rendered through prohelp; no hand-written duplicate (CH-11 to CH-13).

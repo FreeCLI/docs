@@ -50,7 +50,7 @@ A tool MUST NOT resolve a token by searching packages, files, plugins or the net
 
 == Bare invocation
 
-CD-5:: In the strict style (see xref:standard-cli-styles.adoc[CLI Styles]), a bare invocation (the tool name with no command) SHOULD print help (or a short usage summary pointing to help) and perform no action (see xref:standard-cli-help.adoc[CH-5]).
+CD-5:: In the strict style (see xref:standard-cli-styles.adoc[CLI Styles]), a bare invocation (the tool name with no command) SHOULD print a concise welcome screen (or full top-level help if configured) and perform no action (see xref:standard-cli-help.adoc[CH-5]), leaving full usage and command listings to `help` / `--help` / `-h` / `-help`.
 
 CD-6:: If a tool does have a default action for a bare invocation, that default MUST be documented in its help and reference documentation, and every bare run MUST state which action it ran (for example `no command given; running default: build`). `-help` MUST still print help without running the default (xref:standard-cli-help.adoc[CH-5]).
 The default action MUST NOT be a catch-all that interprets later words as targets (CD-3 still applies).
