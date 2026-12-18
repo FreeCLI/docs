@@ -1,0 +1,117 @@
+= Org-Wide Changelog
+:navtitle: Org-wide
+:changelog-scope: org
+:page-aliases: changelog:index.adoc
+:toclevels: 3
+:description: Standards, branding, and organization-wide milestones for FreeCLI.
+
+See also: xref:changelog.adoc[Combined Changelog].
+
+== 2026-12-12
+
+=== NS-15 item 3 narrowed: long names that read as bundles are allowed
+
+* A tool may declare a long option whose letters are all declared short options, such as tar's `xz` beside `-x` and `-z`. `--xz` is always the long option; one-dash `-xz` is the bundle `-x -z`, so that long option is reached only as `--xz`. xref:concept-command-namespace.adoc#option-syntax[NS-15] item 3, the CLI Dispatch rule and the CLI Dispatch certification table say so. prohelp 0.5.2 follows it, and `prohelp check` notes the case instead of failing it.
+
+=== Option syntax: GNU base, `--long` is first-class (NS-15)
+
+* xref:concept-command-namespace.adoc#option-syntax[NS-15] is rewritten (DECIDED 2026-12-12, Ryan), superseding the 2026-12-05 rules. `-x` is a short option and `--long` a long option, with `--long=value`; `-long` also works for a declared long name. `--long` is no longer deprecated, and frameworks no longer warn about it. Bundles: `-x-v-z` and `-x,v,z` always; `-xvz` only when every letter is a declared short and no long option has that name, and a long name that reads as a bundle of declared shorts fails the build-time check. A bare `--` ends options in Plus Shell native syntax and legacy shells alike; a lone `-` is stdin/stdout. Nesting uses `/` (`--video/codec x264`); the dash-depth and dash-count candidates are withdrawn.
+* Deliberate breaks from GNU: long names are never abbreviated, short options take no attached value (`-ofile`), and three or more dashes are a usage error (CD-8). Why: users learn one set of rules, and the standard departs from GNU only where following it has a lasting cost.
+* Also updated: xref:standard-grammar.adoc[SOS grammar], xref:standard-cli-help.adoc[CH-1, CH-25, CH-29], xref:standard-cli-dispatch.adoc[CD-8], the CLI Dispatch and about certification tables, `--dry-run` in protocols and `--listen` in the service manager. prohelp 0.5.0 implements the rules and `prohelp check` enforces them.
+
+=== OSO names become SOS
+
+* The standard keeps the SOS name and drops OSO: Plus Shell's native syntax mode is `sos`, the input-language link scheme is `sos-lang:`, the certification build-metadata prefix is `+sos1.0.0`, and shell-side variables use `SOS_*` (the `OSO_*` names are still read for one release). The command-namespace config paths are `./.freecli/` and `~/.config/freecli/`, not `./.sos/` or `~/.config/sos/` (examples only; no code reads them yet). The docs app shows the `\{FreeCLI\}` mark, and `sos-validator-core` exports `SOS_CERTIFICATION_MARK` (`OSO_CERTIFICATION_MARK` stays as a deprecated alias for one release).
+
+== 2026-12-06
+
+=== FreeCLI mark: a terminal with wings
+
+* The brand kit (`assets/brand/`), the hub logo and navbar logo, and the favicons (`apps/main/public/favicon.ico`, `supplemental-ui/img/favicon.svg`, `favicon.ico`, `apple-touch-icon.png`) now use the winged terminal: a terminal window with a `>_` prompt and a pair of wings. It replaces the brace-and-arcs mark. The organization copy of record is `FreeCLI/.github` under `profile/assets/` (revision `brand/2026-12-06-freecli-v2/`).
+
+=== Served at docs.freecli.org
+
+* The hub is published at https://docs.freecli.org[docs.freecli.org] from `FreeCLI/docs`. Old `docs.opensh.org` links, including `/open-shell-org/` paths, redirect permanently to the matching pages. Repository and org-site links point at `FreeCLI/docs` and https://freecli.org[freecli.org].
+
+=== FreeCLI mark and certification letter colors
+
+* The hub brand kit (`assets/brand/`, the site logo, and the org profile assets) now uses the FreeCLI mark: an open brace with cyan arcs, a path-outlined **FreeCLI** wordmark, and the tagline "Standards for better CLIs". The typographic `\{FreeCLI\}` certification letters are locked; TTY uses the `on-dark` set in `assets/brand/PALETTE.md`.
+
+=== plush v0.3.1 in the icon and status docs
+
+* xref:standard-shell-input-language.adoc#il-icon[Shell icon] and the implementation-status list now point at link:https://github.com/FreeCLI/plush/releases/tag/v0.3.1[plush v0.3.1]. The rename from `open-shell` landed in v0.3.0 (https://github.com/FreeCLI/plush/pull/1[plush#1]); v0.3.1 fixes the Windows Terminal fragment install script. Asset links at the `v0.3.1` tag use `plush.svg`, `plush.ico`, `plush.json`, `plush-windows-terminal-fragment.zip` and `Fragments\FreeCLI\`. The DUB package is link:https://code.dlang.org/packages/plush[`plush`] (0.3.0 and 0.3.1). The shim package is `freecli.plush` (commands `plush` and `osh`). prohelp v0.3.2 (https://github.com/FreeCLI/prohelp/pull/2[prohelp#2]) is current. Historical v0.2.0 and v0.2.1 notes stay, under the old `open-shell` names.
+
+== Unreleased
+
+* Renamed for FreeCLI (2026-12-05): OpenShellOrg is now FreeCLI (https://freecli.org[freecli.org]); open-shell is now Plus Shell (`plush`). Hub Antora component `freecli`, playbook branding and content sources point at https://github.com/FreeCLI[github.com/FreeCLI]; doc links use https://docs.freecli.org[docs.freecli.org]. Hub repo and Pages cutover URLs stay on `openshellorg/docs` and `docs.opensh.org` until DNS.
+* xref:standard-shell-input-language.adoc#il-icon[Shell icon] moves to link:https://github.com/FreeCLI/plush/releases/tag/v0.2.1[open-shell v0.2.1] (verified at the `v0.2.1` tag and release on 2026-12-05): `packaging/windows-terminal/` now holds `open-shell.ico` beside `open-shell.json`, synced from `assets/open-shell.ico` (the source of truth) by `tools/sync-fragment-icon.ps1`, and CI fails if the two differ; the release adds `open-shell-windows-terminal-fragment.zip` (JSON and icon at its root); `tools/install-windows-terminal-fragment.ps1` installs both into the Fragments folder from a checkout.
+* xref:standard-shell-input-language.adoc#il-icon[Shell icon] (verified against link:https://github.com/FreeCLI/plush/releases/tag/v0.2.0[open-shell v0.2.0] on 2026-12-05): icon assets (`assets/open-shell.svg`, `assets/icons/open-shell-mark.svg`, `open-shell-glyph.svg`, `open-shell-glyph-mono.svg`, `assets/open-shell.ico`, `assets/png/open-shell-16.png`–`512.png`), Windows Terminal profile, and executable icon.
+* xref:concept-command-namespace.adoc#intensity-level[NS-15 intensity is a level value] (DECIDED 2026-12-05, Ryan, relayed by D Lang): a switch's intensity is its own typed value (`-clean 2`, `-verbose 0`), with a schema-declared `level` type (`0` to `9` plus `low`, `med`, `high`).
+* xref:standard-cli-help.adoc#ch-27[CLI Help CH-27] (DECIDED 2026-12-05, Ryan, relayed by D Lang): `interactive` is an accepted long form alongside `help/interact` and `help/i`; single-pane fallback is `help/pane` / `-help/pane`.
+* xref:standard-shell-input-language.adoc[Input language and the `lang` command] (new page, IL-1 to IL-14; DECIDED 2026-12-05, Ryan, relayed by D Lang): `lang` shell command with `L` alias, OSC 8 hyperlinks, region narrowing, and BCP 47 / `en_us` / hyphenless codes.
+* xref:standard-cli-help.adoc#ch-29[CLI Help CH-29] (new; `-lang <code>` switch DECIDED 2026-12-05) and CH-27/CH-28 updates.
+* xref:concept-command-namespace.adoc#namespace-separator[NS-15 slash namespace separator] (DECIDED 2026-12-05, Ryan) and `--` prefix retirement in native syntax.
+* xref:standard-cli-help.adoc#ch-27[CLI Help CH-27] (DECIDED 2026-12-05, Ryan): help mode and format use `/` (`help/i`, `-help/i`, `help/json`, `help/text`), replacing glued `?i` keys.
+* Intensity suffix and CLI Help (DECIDED 2026-12-05, Ryan): `~` fallback for `!` reversed; CH-28 requires a compatibility help page per tool.
+* xref:standard-cli-help.adoc#ch-27[CLI Help CH-27] and CH-10 (DECIDED 2026-12-05, Ryan): `-lang <code>` space-separated switch; older colon form deprecated for one release.
+* NS-15 hyphen-leading values (DECIDED 2026-11-29, Ryan) in xref:concept-command-namespace.adoc#token-kinds[Concept] and xref:standard-grammar.adoc[SOS grammar].
+* New xref:standard-service-manager.adoc[Service Manager] standard (SM-1 to SM-15).
+* xref:certification-about.adoc[Certification] and xref:standard-grammar.adoc[SOS grammar] aligned with NS-15 (`:` / `::` terminator, space-separated switch values, bare-word nodes, token kinds).
+* Concept page NS-6: resolver command is literally `install`; `install(1)` lives at `legacy/install`.
+* New xref:standard-cli-help.adoc[CLI Help] standard (CH-1 to CH-24), based on prohelp.
+* New proposed concept page xref:concept-command-namespace.adoc[Command namespace and context requests] (NS-1 to NS-14).
+* New xref:standard-cli-dispatch.adoc[CLI Dispatch] standard (CD-1 to CD-12).
+* New xref:standard-cli-output.adoc[CLI Output] standard (CO-1 to CO-20).
+* Config Lifecycle Management page credits Ryan Johnson (`AMDphreak`).
+
+== 2026-10-05
+
+=== Design Considerations: AI compatibility and text encoding
+
+* New xref:standard-design-considerations.adoc[Design Considerations] page with an *AI Compatibility Concerns* section and normative *Text Encoding* requirements TE-1 to TE-8.
+* xref:standard-protocols.adoc[Mandatory Protocols] links the text encoding requirements; nav lists Design Considerations under The Standard.
+
+== 2026-09-26
+
+=== Config Key Sanitation renamed to Config Lifecycle Management
+
+* The protocol page is now xref:standard-config-lifecycle-management.adoc[Config Lifecycle Management]; the old `standard-config-key-sanitation` URL redirects to it.
+* Companion library renamed to link:https://github.com/FreeCLI/config-lifecycle[config-lifecycle] (old repo URL redirects).
+* Status label roles renamed from `.cks-status-*` to `.lifecycle-status-*` (`site-lifecycle-status.css`).
+
+== 2026-09-02
+
+=== Tool runs and command channels
+
+* Ecosystem: link xref:shell-architecture::tool-run-diagnostics.adoc[Tool runs and diagnostics] and xref:shell-architecture::command-channels.adoc[Command channels].
+
+== 2026-08-13
+
+=== PlayTime cousin
+
+* Philosophy + Ecosystem: PlayTime (Dev-Centr `scriptbook`) rhymes with argv honesty / host identity; essays live in shell-architecture.
+
+== 2026-08-04
+
+=== Graph navigation and hierarchical projection
+
+* Ecosystem page: link connectome-fs shell query / compatibility projection; list Graph navigation and Hierarchical projection.
+
+== 2026-07-30
+
+=== Assemble terminal-gui-prompts and actor-shell
+
+* Assemble https://github.com/FreeCLI/terminal-gui-prompts[`terminal-gui-prompts`] Antora component into the docs playbooks; list it under Orientation and help on the Ecosystem page.
+
+== 2026-07-26
+
+=== Planned shell products
+
+* Ecosystem page: planned/forked products — `env-refresh` + https://github.com/FreeCLI/terminal[`FreeCLI/terminal`] (Windows Terminal fork).
+
+== 2026-07-25
+
+=== Philosophy and initial multi-repo assembly
+
+* Add Philosophy page for Dev-Centr alignment and name-collision notes; keep profile visitor-facing.
+* Assemble multi-repo Antora docs (`shell-architecture`, `nu-*`, `about`, `info`, `prohelp`, `prohelp-cli`).

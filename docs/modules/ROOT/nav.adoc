@@ -22,3 +22,6 @@
 ** xref:certification-about.adoc[Certification Program]
 ** xref:certification-cli-dispatch.adoc[CLI Dispatch Conformance]
 ** xref:certification-cli-shims.adoc[CLI Shims Conformance]
+* xref:changelog.adoc[Changelog]
+** xref:changelog/org.adoc[Org-wide]
+** xref:changelog/site.adoc[Docs site]

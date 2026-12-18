@@ -1,0 +1,69 @@
+satellites:
+  - repo: FreeCLI/config-lifecycle
+    title: config-lifecycle
+    url: https://github.com/FreeCLI/config-lifecycle
+    changelogUrl: https://github.com/FreeCLI/config-lifecycle/blob/main/CHANGELOG.adoc
+    docsRef: freecli:ROOT:standard-config-lifecycle-management.adoc
+    section: Libraries
+    latestDate: "2026-12-05"
+    summary: Renamed from config-key-sanitation for FreeCLI
+
+  - repo: FreeCLI/plush
+    title: Plus Shell (plush)
+    url: https://github.com/FreeCLI/plush
+    changelogUrl: https://github.com/FreeCLI/plush/blob/main/CHANGELOG.adoc
+    docsRef: shell-architecture:ROOT:plush.adoc
+    section: Reference Shell
+    latestDate: "2026-12-12"
+    summary: Native syntax mode renamed to sos (v0.4.0)
+
+  - repo: FreeCLI/open-terminal
+    title: open-terminal
+    url: https://github.com/FreeCLI/open-terminal
+    changelogUrl: https://github.com/FreeCLI/open-terminal/blob/main/CHANGELOG.adoc
+    docsRef: shell-architecture:ROOT:open-terminal-host.adoc
+    section: Terminal Host
+    latestDate: "2026-08-28"
+    summary: Try-it pointer to shell-context-demo and layout demos
+
+  - repo: FreeCLI/shell-framework
+    title: shell-framework
+    url: https://github.com/FreeCLI/shell-framework
+    changelogUrl: https://github.com/FreeCLI/shell-framework/blob/main/CHANGELOG.md
+    section: Extension Host
+    latestDate: "2026-12-05"
+    summary: Renamed for FreeCLI (D library + C ABI v0.1.0)
+
+  - repo: FreeCLI/shell-context
+    title: shell-context
+    url: https://github.com/FreeCLI/shell-context
+    changelogUrl: https://github.com/FreeCLI/shell-context/blob/main/CHANGELOG.adoc
+    docsRef: shell-architecture:ROOT:persistent-shell-context.adoc
+    section: Context Protocol
+    latestDate: "2026-12-12"
+    summary: Exported context prefix changed from OSO_CTX_ to SOS_CTX_
+
+  - repo: FreeCLI/freecli.org
+    title: freecli.org
+    url: https://github.com/FreeCLI/freecli.org
+    changelogUrl: https://github.com/FreeCLI/freecli.org/blob/main/CHANGELOG.adoc
+    docsRef: freecli:ROOT:ecosystem.adoc
+    section: Org Site
+    latestDate: "2026-12-06"
+    summary: Winged terminal mark, favicon, and freecli.org CNAME cutover
+
+  - repo: FreeCLI/freecli.github.io
+    title: freecli.github.io
+    url: https://github.com/FreeCLI/freecli.github.io
+    changelogUrl: https://github.com/FreeCLI/freecli.github.io/blob/main/CHANGELOG.md
+    section: Pages Host
+    latestDate: "2026-12-06"
+    summary: Host root moved to FreeCLI/freecli.github.io
+
+  - repo: FreeCLI/agent-rules
+    title: agent-rules
+    url: https://github.com/FreeCLI/agent-rules
+    changelogUrl: https://github.com/FreeCLI/agent-rules/blob/main/CHANGELOG.adoc
+    section: Org Infra
+    latestDate: "2026-12-05"
+    summary: Renamed references for FreeCLI and Plus Shell

@@ -20,7 +20,9 @@ site:
     valentus_bc_components: site-nav-tree
 
 urls:
-  html_extension_style: indexify
+  # Canonical page URLs end in .html. Legacy links (including docs.opensh.org
+  # redirects) use .html, and the docs site must not force trailing slashes.
+  html_extension_style: default
 
 antora:
   extensions:
@@ -58,6 +60,8 @@ antora:
         enabled: true
       relatedDocs:
         sites: none
+      changelogAggregator:
+        component: freecli
       asciidocAttributes:
         page-context-author-label: username
         page-context-author-avatar: without-icon

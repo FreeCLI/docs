@@ -1,0 +1,15 @@
+= Changelog
+:navtitle: Changelog
+:changelog-scope: hub
+:description: Combined changelog across FreeCLI org standards, docs site updates, project components, and satellite repositories.
+
+This page combines changelogs across four explicit scopes:
+
+* xref:changelog/org.adoc[Org-wide Changelog] — SOS standard decisions, branding, and cross-project milestones
+* xref:changelog/site.adoc[Docs Site Changelog] — hub theme, Facto stack, and site infrastructure updates
+* Project components — individual Antora component and Tools module changelogs
+* Satellite repositories — standalone tools and sites without a hub Antora component
+
+Machine-readable feed: link:/changelog-feed.json[`/changelog-feed.json`].
+
+// changelog-aggregator:insert

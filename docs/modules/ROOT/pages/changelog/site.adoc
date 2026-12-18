@@ -1,0 +1,115 @@
+= Docs Site Changelog
+:navtitle: Docs site
+:changelog-scope: site
+:toclevels: 3
+:description: Hub infrastructure, Valentus theme, Facto stack, and build/CI updates for docs.freecli.org.
+
+See also: xref:changelog.adoc[Combined Changelog].
+
+== 2026-12-18
+
+=== 4-scope changelog layout and Facto v0.5.18
+
+* Refreshed `@antora-supplemental/facto-stack` to `v0.5.18` (with `@antora-supplemental/changelog-aggregator` `v0.1.2`).
+* Split the hub changelog into four scopes (`changelog.adoc` combined index, `changelog/org.adoc`, `changelog/site.adoc`, component changelogs, and `docs/satellites.yml`), preserving `changelog:index.adoc` via `:page-aliases:`.
+* Configured `changelogAggregator.hostComponent: freecli` in `antora-playbook.yml`, removed the redundant `changelog` module, and emitted `/changelog-feed.json`.
+
+== 2026-12-12
+
+=== Facto v0.5 line
+
+* Moved the hub from the rolling Facto `v0.4` line (0.4.3) to the rolling Facto `v0.5` line (currently 0.5.14) and refreshed the lockfile. The Valentus `v4` bundle stays rolling (currently 4.3.10).
+
+=== Rolling Facto v0.4 and Valentus v4
+
+* Switched from exact pins Facto `v0.4.2` and Valentus `v4.3.2` to the rolling line tags Facto `v0.4` (currently 0.4.3) and Valentus `v4` (currently 4.3.10), and refreshed the lockfile. Future patch releases on the same line arrive on the next lockfile refresh without editing the pins.
+
+== Unreleased
+
+* Schema.org JSON-LD: each docs page states FreeCLI, the docs site, the article, and the breadcrumb trail as Schema.org JSON-LD in the raw HTML.
+* Build: `@antora-supplemental/facto-stack` **v0.4.1** (`antora-search-chat` **v0.1.26**): search box corners no longer show the search surface color in light and dark mode.
+* Build: `@antora-supplemental/facto-stack` **v0.4.0** (`antora-search-chat` **v0.1.25**, built-in `contrast-check-v0.3.0`) with `contrast-check.suppress.json`.
+* UI: Valentus **v4.3.1** (current page in breadcrumb no longer underlined).
+* Changelog: moved from root `CHANGELOG.adoc` into Antora docs (later unified into the 4-scope `ROOT:changelog*` layout with `:page-aliases: changelog:index.adoc`).
+* UI: Valentus **v4.3.0** and `@antora-supplemental/facto-stack` **v0.3.1** (dropped upstreamed hub copies; enabled `valentus_bc_components: site-nav-tree`).
+* Playbook: added Tools components (`command-namespace`, `name`, `install`, `versions`, `isolate`).
+* Compose pack + local content: single `@antora-supplemental/facto-stack` require (hub profile); removed `antora-playbook-local.yml`.
+
+== 2026-10-09
+
+=== Facto emoji literals and official Twemoji
+
+* Registered `@antora-supplemental/asciidoctor-emoji-literals` before official npm `asciidoctor-emoji` 0.5.x so pasted Unicode emoji render as Twemoji.
+
+== 2026-10-06
+
+=== Dependency refresh
+
+* Refreshed deprecated transitive dependencies within existing ranges: `@ungap/structured-clone` 1.4.0 and `tar` 7.5.22.
+
+== 2026-09-30
+
+=== page-context 0.6.9 author chrome
+
+* Pinned `@antora-supplemental/page-context` to `v0.6.9`; playbook attributes `page-context-author-label: username` and `page-context-author-avatar: without-icon`; Tools ROOT landing credits Ryan Johnson (`AMDphreak`).
+
+== 2026-09-29
+
+=== Tools shared component and inline code chrome
+
+* Added hub-owned `docs-tools/` scaffold (`name: tools`) with ROOT landing page; `site-nav-tree` lists a single `tools` root.
+* Supplemental CSS styles `<code>` inside page H1, side-nav labels, and Valentus breadcrumb trail text.
+
+== 2026-09-27
+
+=== Facto stack adoption
+
+* Adopted `@antora-supplemental/facto-stack` wiring: `site-nav-tree`, `nav-typology` (+ Diátaxis), `page-context`/`page-edit`, `link-validator`, `linkinator`, `extension-lister`, `orphan-finder`, `build-stack` footer, client Mermaid + diagram lightbox, Kroki bake, and themed-svg audits.
+
+== 2026-09-15
+
+=== page-edit 0.2.4 component-home Source
+
+* Pinned `@antora-supplemental/page-edit` to `v0.2.4` so Antora component start pages get the Source | View | Edit row.
+
+== 2026-09-14
+
+=== page-edit 0.2.3 DOCTYPE fix
+
+* Pinned `@antora-supplemental/page-edit` to `v0.2.3` so View | Edit is not prepended before the HTML DOCTYPE.
+
+== 2026-09-10
+
+=== Publish robots.txt with sitemap
+
+* Antora `site.robots` emits `/robots.txt` with an absolute `Sitemap:` line for the production host.
+
+== 2026-09-08
+
+=== Themed SVG delivery
+
+* Progressively upgraded marked `shell-architecture` image blocks from adaptive SVG images to sanitized host SVGs using `@devcentr/themed-svg` 0.1.1.
+
+== 2026-08-30
+
+=== Partner footer single entry points
+
+* Related footer: one homepage link per org; dropped docs/GitHub duplicates.
+
+== 2026-08-11
+
+=== Math formula plumbing
+
+* Enabled `stem: latexmath` and KaTeX (`site-math.js`) on docs pages.
+
+== 2026-07-31
+
+=== Hub repository and URL alignment
+
+* Renamed hub repository to `docs`; site URL migrated from `docs.opensh.org` to `docs.freecli.org`.
+
+== 2026-07-25
+
+=== Antora + Valentus migration
+
+* Replaced Starlight docs app with Antora + Valentus theme and Pages CI.
