@@ -32,32 +32,29 @@ The gaps are collected in <<prohelp-gaps>>.
 
 == Help invocations
 
-CH-1:: A conforming tool MUST print help when its first argument is `--help`, `-help` or `-h` (xref:concept-command-namespace.adoc#option-syntax[NS-15]: `--help` is the long option, `-help` the one-dash form of the same declared name, `-h` the short option).
+CH-1:: A conforming tool MUST print help when its first argument is `--help` or `-h` (xref:concept-command-namespace.adoc#option-syntax[NS-15]: GNU `--long` and `-x` option spelling). Single-dash `-help` is no longer required by this rule.
 +
-_Prohelp today (0.5.0):_ `prohelp.intercept(args)` treats `help`, `-help`, `--help` and `-h` as help triggers, with modes such as `-help/i` or `--help/json`. Bare `?` and `?i` are removed (CH-27).
+_Prohelp today (0.8.0):_ `prohelp.interceptHelp(args)` treats `--help`, `-h`, and `help` as help triggers, with modes such as `--help/i`, `--help/interact`, and `-h/i` (or `help/i`). Bare `?`, `?i`, and `-?` are removed (CH-3, CH-27).
 
-CH-2:: A tool that has subcommands MUST also accept `help` as a command: `<tool> help` prints the same top-level help as `<tool> -help`, and `<tool> help <command>` prints help for that command.
+CH-2:: A tool that has subcommands MUST also accept `help` as a command: `<tool> help` prints the same top-level help as `<tool> --help`, and `<tool> help <command>` prints help for that command.
 `help` MUST therefore be listed among the tool's commands (CD-16) and MUST NOT fall through to any other path.
 A tool without subcommands MAY accept `help` the same way.
 +
-`help` here is a bare-word node, not an option: under NS-15 a command line has switches (`-help`), values and bare-word nodes, and a bare word is a node only where the tool's namespace declares one at that position (xref:concept-command-namespace.adoc#token-kinds[NS-15 token kinds]). A tool that meets CH-2 declares `help` as a node at the top level (and under each command that takes `help`), so `<tool> help` and `<tool> -help` are both legal and do not conflict. Help is help-first (decided 2026-10-26): the primary mode is shell-level `help <path>` (prohelp), which serves help from the resources tools ship, and the path tokens are values (`help git commit` names the path `git/commit`). `<tool> help` and `<tool> -help` are compatibility paths to that same resource.
+`help` here is a bare-word node, not an option: under NS-15 a command line has switches (`--help`), values and bare-word nodes, and a bare word is a node only where the tool's namespace declares one at that position (xref:concept-command-namespace.adoc#token-kinds[NS-15 token kinds]). A tool that meets CH-2 declares `help` as a node at the top level (and under each command that takes `help`), so `<tool> help` and `<tool> --help` are both legal and do not conflict. Help is help-first (decided 2026-10-26): the primary mode is shell-level `help <path>` (prohelp), which serves help from the resources tools ship, and the path tokens are values (`help git commit` names the path `git/commit`). `<tool> help` and `<tool> --help` are compatibility paths to that same resource.
 +
 This closes the case shown in xref:standard-cli-dispatch.adoc[CLI Dispatch]: `redub help` is read as a package named `help` and run, while only `redub --help` (redub's current, legacy GNU-style spelling) prints help. Under CH-2 that tool does not conform until `redub help` prints help (and under CD-3 it must not run anything either way).
 +
 _Prohelp today:_ `help` is already a trigger in `intercept`, so a tool that calls `intercept` before its dispatcher meets CH-2 for the top level.
 
-CH-3:: A conforming tool SHOULD accept `?` as a help trigger, and MAY accept `-?`. Under NS-15 `-?` is a one-character short alias, like `-h`.
-The `?` form is the progressive entry point (`<tool> ? <section>`).
-Because `?` is a glob character in many shells, documentation SHOULD show it quoted where that matters.
-Mode and format attach to `help` and `-help` with `/` (`help/i`, `-help/i`, `help/json`), as specified in <<ch-27>>, not as glued keys on `?`. Locale is a separate `-lang` switch.
-Ryan is **leaning** toward abandoning `?` as a help trigger entirely (<<ch-27>>); `?` is not removed from this rule in this change.
+CH-3:: *WITHDRAWN / DROPPED (Ryan, Revision 4).* `?` and `-?` are formally dropped as help triggers in FreeCLI's cross-shell standard because `?` is a glob character in bash and zsh and users must not need per-shell quoting rules (see xref:syntax-we-cant-use.adoc[Syntax we can't use]).
+The future-shell specification xref:frontier.adoc[Frontier] keeps `?` on the table outside legacy shell constraints.
 +
-_Prohelp today:_ both `?` and `-?` are triggers; `prohelp ?` and `<tool> ? <section>` are the documented forms. Namespace-form modes (`help/i`, `-help/i`) are a gap; see <<ch-27>>.
+_Prohelp today (0.8.0):_ bare `?` and `-?` are not recommended or documented as triggers.
 
-CH-4:: A help trigger MUST take precedence over every other interpretation of the first argument: no package, file, plugin or target named `help`, `-help`, `-h`, `?` or `-?` may shadow it (CD-3, CD-4).
+CH-4:: A help trigger MUST take precedence over every other interpretation of the first argument: no package, file, plugin or target named `help`, `--help` or `-h` may shadow it (CD-3, CD-4).
 Help MUST perform no action other than printing help (CD-2): no network access, builds, file writes or process launches.
 +
-_Prohelp today:_ calling `intercept` first, as prohelp documents, gives precedence; the interceptor only reads the help document and prints.
+_Prohelp today:_ calling `interceptHelp` first, as prohelp documents, gives precedence; the interceptor only reads the help document and prints.
 
 == Help mode and format (namespace form)
 
@@ -640,9 +637,19 @@ Each belongs in `FreeCLI/prohelp` (or prohelp-cli where noted); until then the t
 . *`-lang` code forms and errors* (CH-29): accept BCP 47, POSIX-style (`en_us`) and hyphenless codes case-insensitively, normalize to BCP 47, reject `.codeset` / `@modifier`, fall back from `de-AT` to `de` to English with a stderr notice, and use the error table of CH-29. Both readings of the scope must pass the help cases.
 . *Namespace-form help modes and `-lang`* (CH-27, CH-10): accept `help/<key>` and `-help/<key>` (`i` / `interact` / `interactive`, `pane`, `json`, `text`); do not treat `-h/<key>` as a mode; honour `-lang <code>` for locale; warn on `?:` forms for one release (mapping `?:de,i` to `-help/i -lang de` and `?:de` to `-help -lang de`), then remove them; keep `interactive` as a long form with no warning, and add `interact`, `i` and `pane`; treat `help/de` and other unrecognised keys as a CH-16 error, with a `-lang` hint when the token looks like a language code.
 
+== Layout, paging, compliance, and colours (Revision 4)
+
+* *Compliance lives in the `info` topic.* Conformance statements belong under `<tool> help info`, keeping the landing page short and action-oriented.
+* *Paging.* Multi-page help uses a trailing page number: `<tool> help 2` and `<tool> help path/to/topic 2` (or `<tool> help path to topic 2` where spaces replace `/`). Pages break only between sections.
+* *Colours.* Section labels (group headers) are bold white when stdout is a TTY (still suppressed on pipes and `NO_COLOR`, CH-19). Tools MAY use either one uniform colour for all commands or one colour per section's commands (LM Studio style).
+* *Trailing triggers.* Keep trailing `--help` and `-h`, and avoid trailing bare `help` or `?` where a positional argument may legitimately be named `help` (see xref:syntax-we-cant-use.adoc[Syntax we can't use]).
+
 == Conformance checklist
 
-* [ ] `-help` and `-h` print help and exit `0` (CH-1, CH-17).
+* [ ] `--help` and `-h` print help and exit `0` (CH-1, CH-17). Single-dash `-help` is no longer required.
+* [ ] `?` and `-?` are not taught or required as help triggers (CH-3 withdrawn).
+* [ ] Help modes accept `--help/interact` and `-h/i` (or `help/i`).
+* [ ] Conformance lines live in the `info` topic, not on the landing page.
 * [ ] A tool with subcommands accepts `help` and `help <command>`; `help` is never read as a target (CH-2, CH-4).
 * [ ] Bare invocation shows a concise welcome screen (or configured overview), or announces its documented default; `-help` / `--help` never runs the default (CH-5).
 * [ ] The Level 0 overview fits the line budget and every section has a summary (CH-6, CH-7).
@@ -670,6 +677,8 @@ Self-test cases are in xref:certification-cli-dispatch.adoc[CLI Dispatch conform
 * xref:standard-cli-dispatch.adoc[CLI Dispatch]
 * xref:standard-cli-output.adoc[CLI Output]
 * xref:standard-cli-styles.adoc[CLI Styles (draft)]
+* xref:syntax-we-cant-use.adoc[Syntax we can't use]
+* xref:frontier.adoc[Frontier: future-shell CLI spec]
 * xref:standard-shell-input-language.adoc[Input language and the lang command]
 * xref:concept-command-namespace.adoc#namespace-separator[NS-15: the slash namespace separator]
 * xref:prohelp::index.adoc[Prohelp], xref:prohelp::authoring.adoc[Authoring schemas], xref:prohelp::intercept-api.adoc[Intercept API], xref:prohelp::global-help.adoc[Global help]

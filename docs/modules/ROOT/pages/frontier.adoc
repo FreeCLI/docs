@@ -1,0 +1,19 @@
+= Frontier: future-shell CLI spec
+:description: Concept sketch for a separate future-shell CLI specification freed from legacy shell globbing, history expansion, and quoting constraints.
+:page-audience: Shell designers, CLI ergonomists, future-looking tool authors
+:page-usage-context: Exploring CLI syntax ideas that are intentionally excluded from FreeCLI's cross-shell standard
+
+*Frontier* is the separate, experimental dream specification for a shell environment unconstrained by legacy POSIX/bash/zsh/PowerShell parsing rules.
+Nothing on this page is required by FreeCLI's cross-shell standard today; see xref:syntax-we-cant-use.adoc[Syntax we can't use] for why each idea is excluded from current shells.
+
+== Design goals
+
+* *Zero legacy collision:* no filename globbing on punctuation like `?`, no interactive `!` history expansion, and no silent MSYS2/Git Bash path rewriting of `/mode` flags.
+* *Typed invocation AST:* commands, flags, modes, and literal values are distinct syntactic slots rather than flattened strings, so a quoted `"help"` value can never collide with a help verb.
+* *First-class `?` help:* `?` serves as the instant, zero-friction progressive help trigger (`<tool> ?`, `<tool> ? <section>`), with optional mode suffixes where the parser unambiguously owns the token.
+* *Consistent paging and colour:* preserves the Revision 4 Help Blocks ergonomics — `info` topic for compliance, bold white section labels, optional per-section command colours, and numeric paging (`help 2`, `help path/to/topic 2`).
+
+== Status
+
+Draft concept only (Revision 4, 2026-12-23).
+Conforming tools targeting today's shells MUST follow xref:standard-cli-help.adoc[CLI Help] and xref:concept-command-namespace.adoc#option-syntax[NS-15].

@@ -11,6 +11,8 @@
 *** xref:standard-cli-dispatch-rationale.adoc[Rationale]
 *** xref:standard-cli-dispatch-implementers.adoc[Implementer Guidelines]
 ** xref:standard-cli-help.adoc[CLI Help]
+*** xref:syntax-we-cant-use.adoc[Syntax we can't use]
+*** xref:frontier.adoc[Frontier (future shell)]
 ** xref:standard-shell-input-language.adoc[Input language (lang)]
 ** xref:standard-service-manager.adoc[Service Manager]
 ** xref:standard-cli-shims.adoc[CLI Shims]

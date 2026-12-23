@@ -1,0 +1,41 @@
+= Syntax we can't use
+:description: Help and CLI idioms that are appealing in isolation but break in real shells today, why each fails, and how they relate to the Frontier future-shell spec.
+:page-audience: CLI authors, spec contributors, shell designers
+:page-usage-context: When considering ?, -?, single-dash long flags, or bare trailing help triggers for a cross-shell CLI
+
+FreeCLI's cross-shell standard optimizes for one predictable command spelling across PowerShell, bash, zsh, fish, cmd, and Nushell.
+Several attractive shortcuts fail that bar because existing shells interpret them before the CLI ever sees them.
+Those ideas are documented here — and kept alive in xref:frontier.adoc[Frontier] for a shell that drops legacy constraints.
+
+== Cases retired from the cross-shell standard
+
+[cols="1,2,2"]
+|===
+|Syntax |Why it breaks today |What to use instead
+
+|`?` and `-?`
+|Single-character wildcard globbing in bash and zsh (`?` expands against one-character filenames, or fails with "no match" in zsh). Users should not have to quote a help trigger per shell.
+|`--help`, `-h`, or `help` (CH-1, CH-2, CH-3 withdrawn).
+
+|Glued `?i` / `?:i`
+|Inherits `?` globbing problems and collides with colon/path parsing conventions across shells.
+|`--help/interact`, `-h/i`, or `help/i` (CH-27).
+
+|Single-dash `-help`
+|Inconsistent with GNU `--long` / `-x` conventions and ambiguous next to GNU short-option bundling (`-h -e -l -p`).
+|`--help` and `-h` (CH-1, NS-15).
+
+|Trailing bare `help`
+|Ambiguous when a positional operand can literally be named `help` (for example `path add help`). Quotes do not distinguish intent because the shell strips quotes before invoking the binary.
+|Trailing `--help` or `-h` (`path add --help`), or leading `help <command>` (`path help add`).
+
+|Bare `!` intensity shorthand
+|History expansion in interactive bash and zsh rewrites tokens containing `!` before dispatch.
+|Explicit value switches such as `--clean 2` or `--verbose 2` (NS-15).
+|===
+
+== Related
+
+* xref:standard-cli-help.adoc[CLI Help]
+* xref:concept-command-namespace.adoc#option-syntax[NS-15 Option syntax]
+* xref:frontier.adoc[Frontier: future-shell CLI spec]

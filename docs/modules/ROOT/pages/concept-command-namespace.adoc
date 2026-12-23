@@ -80,7 +80,7 @@ NS-15:: A conforming tool's own options MUST be read by these rules. They are th
 * No attached values on short options: `-ofile` is invalid. Write `-o file` or `--out=file`.
 * Three or more dashes (`---x`) are a usage error (CD-8: stderr, exit `2`). Dash count carries no other meaning (<<reserved-repeated-dash>>).
 +
-Documentation and examples may use `--long` or `-x`. Prefer `--long` for long names, the GNU-familiar form. `-version` and `-help` with one dash stay valid aliases.
+Documentation and examples use GNU `--long` and `-x` (`--help`, `-h`, `--help/interact`, `-h/i`). Single-dash `-help` is removed from the required help flags (CH-1, Revision 4); `-version` with one dash stays only where legacy compatibility warrants it.
 
 === Grammar
 
